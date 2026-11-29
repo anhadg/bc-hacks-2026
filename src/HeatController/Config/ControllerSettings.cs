@@ -30,14 +30,14 @@ public sealed class ControllerSettings
     public double ZSmoothing { get; set; } = 0.15;
     public double GateBase { get; set; } = 0.6;
     public double GateSpeedFactor { get; set; } = 1.0;
-    public int ConfirmHits { get; set; } = 3;
+    public int ConfirmHits { get; set; } = 2;
     public int ConfirmWindowFrames { get; set; } = 5;
-    public double MaxCoastSeconds { get; set; } = 1.0;
+    public double MaxCoastSeconds { get; set; } = 2.0;
 
     // --- Target selection ---
     public SelectionPolicy Selection { get; set; } = SelectionPolicy.ArmorPriority;
     public long[] ArmorPriority { get; set; } = { 1, 2, 3, 4, 5 };
-    public double SwitchAfterLostSeconds { get; set; } = 0.5;
+    public double SwitchAfterLostSeconds { get; set; } = 1.5;
     public double SwitchMargin { get; set; } = 0.15;
     public int SwitchConfirmFrames { get; set; } = 5;
     public double ScoreWeightDistance { get; set; } = 0.35;

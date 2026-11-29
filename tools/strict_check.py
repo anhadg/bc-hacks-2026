@@ -42,7 +42,7 @@ def flag(value):
 
 
 def read_rows(path):
-    with open(path, newline="", encoding="utf-8") as handle:
+    with open(path, newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         return reader.fieldnames or [], list(reader)
 
