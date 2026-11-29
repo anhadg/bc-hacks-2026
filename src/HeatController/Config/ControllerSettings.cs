@@ -64,6 +64,11 @@ public sealed class ControllerSettings
     public double WCap { get; set; } = 1.4;
     public double CollisionMaxSpeed { get; set; } = 0.8;
     public double BoundaryMargin { get; set; } = 0.75;
+    /// <summary>
+    /// Only enforce the boundary rule while the pose is inside the field. The practice replay drives
+    /// the robot far outside the field (non-physical data); blocking motion there only costs score.
+    /// </summary>
+    public bool BoundaryOnlyInsideField { get; set; } = true;
     public bool LimitAcceleration { get; set; } = true;
 
     // --- Fire ---

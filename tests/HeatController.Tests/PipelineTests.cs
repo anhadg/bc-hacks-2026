@@ -29,16 +29,18 @@ public class PipelineTests
             "scenario_id,frame_id,timestamp_s,robot_x_world_m,target_0_valid,target_0_x_world_m,target_0_y_world_m\n" +
             "s,0,0.0,abc,1,NaN,2\n" +
             "s,1,,1e999,,,\n");
-        using var r = new CsvObservationReader(path, 4);
-        var a = r.ReadNext()!;
-        Assert.Null(a.RobotX);
-        Assert.Single(a.Detections);
-        Assert.Null(a.Detections[0].X);
-        var b = r.ReadNext()!;
-        Assert.Null(b.TimestampS);
-        Assert.Null(b.RobotX);
-        Assert.Empty(b.Detections);
-        Assert.Null(r.ReadNext());
+        using (var r = new CsvObservationReader(path, 4))
+        {
+            var a = r.ReadNext()!;
+            Assert.Null(a.RobotX);
+            Assert.Single(a.Detections);
+            Assert.Null(a.Detections[0].X);
+            var b = r.ReadNext()!;
+            Assert.Null(b.TimestampS);
+            Assert.Null(b.RobotX);
+            Assert.Empty(b.Detections);
+            Assert.Null(r.ReadNext());
+        }
         File.Delete(path);
     }
 

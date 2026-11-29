@@ -12,4 +12,8 @@
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="HeatController.Tests" />
+  </ItemGroup>
+
 </Project>

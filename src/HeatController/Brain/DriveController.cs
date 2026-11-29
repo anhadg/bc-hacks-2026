@@ -54,6 +54,8 @@ public sealed class DriveController
     private void ApplyBoundary(FrameContext ctx, Command c)
     {
         var f = _cfg.Field;
+        bool inside = ctx.RobotX >= f.XMinM && ctx.RobotX <= f.XMaxM && ctx.RobotY >= f.YMinM && ctx.RobotY <= f.YMaxM;
+        if (_set.BoundaryOnlyInsideField && !inside) return;
         double cos = Math.Cos(ctx.RobotYaw), sin = Math.Sin(ctx.RobotYaw);
         double wx = cos * c.Vx - sin * c.Vy;
         double wy = sin * c.Vx + cos * c.Vy;
