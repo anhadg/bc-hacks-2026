@@ -37,6 +37,8 @@ public sealed class ControllerSettings
     // --- Target selection ---
     public SelectionPolicy Selection { get; set; } = SelectionPolicy.ArmorPriority;
     public long[] ArmorPriority { get; set; } = { 1, 2, 3, 4, 5 };
+    /// <summary>When no confirmed track exists, aim (never fire) at the best tentative one.</summary>
+    public bool AimAtTentativeTracks { get; set; } = true;
     public double SwitchAfterLostSeconds { get; set; } = 1.5;
     public double SwitchMargin { get; set; } = 0.15;
     public int SwitchConfirmFrames { get; set; } = 5;
@@ -62,6 +64,8 @@ public sealed class ControllerSettings
     public double VyCap { get; set; } = 1.0;
     public double DriveKw { get; set; } = 1.1;
     public double WCap { get; set; } = 1.4;
+    /// <summary>Under a collision warning: maximum forward (+x) speed and maximum planar speed.</summary>
+    public double CollisionMaxForward { get; set; } = 0.0;
     public double CollisionMaxSpeed { get; set; } = 0.8;
     public double BoundaryMargin { get; set; } = 0.75;
     /// <summary>

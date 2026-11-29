@@ -55,6 +55,8 @@ are in `Config/ControllerSettings.cs` and can be overridden by an optional `cont
 - **Policy `ArmorPriority` (default):** the confirmed, visible track whose voted armor ID comes first in
   `[1, 2, 3, 4, 5]`. Ties are broken by a score of distance, filtered confidence, track age, speed and launcher
   reachability. The policy `Score` uses only that score.
+- **Before anything is confirmed** (the first frames of a scenario), aim and drive at the best tentative
+  track so the launcher starts moving immediately. Firing still requires a confirmed track.
 - **Stickiness:** the current target is kept while it is unseen for up to 1.5 s, so a short occlusion keeps
   the aim on its predicted position. A challenger must be clearly better for 5 consecutive frames before we
   switch.

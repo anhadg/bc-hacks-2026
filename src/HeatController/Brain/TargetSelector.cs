@@ -39,6 +39,22 @@ public sealed class TargetSelector
             if (r < bestRank || (r == bestRank && best != null && t.Id < best.Id)) { best = t; bestRank = r; }
         }
 
+        if (current == null && best == null && _set.AimAtTentativeTracks)
+        {
+            // Nothing confirmed yet (e.g. the first frames): point at the best fresh tentative track so
+            // aim and drive start immediately. It is not remembered as the target, and the fire
+            // controller still requires a confirmed track.
+            KalmanTrack? tentative = null;
+            double tentativeRank = double.MaxValue;
+            foreach (KalmanTrack t in tracks.Tracks)
+            {
+                if (t.Confirmed || !t.ObservedThisFrame) continue;
+                double r = Rank(t, ctx);
+                if (r < tentativeRank) { tentative = t; tentativeRank = r; }
+            }
+            return tentative;
+        }
+
         if (current == null)
         {
             _currentId = best?.Id;

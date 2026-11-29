@@ -8,8 +8,8 @@ contract is followed exactly:
 controller observations.csv commands.csv interface_config.json
 ```
 
-**Practice benchmark:** mean **96.60 / 100** on 30 tuning scenarios and **96.29** on 30 holdout scenarios
-(seeds never used for tuning). The organizers' sample controller scores 84.61. There are zero safety
+**Practice benchmark:** mean **96.66 / 100** on 30 tuning scenarios and **96.36** on 30 holdout scenarios
+(seeds never used for tuning). That is 99.6% of the practice scorer's honest ceiling (see below). The organizers' sample controller scores 84.61. There are zero safety
 violations, every shot is a good shot, there are no ammo, cooldown or acceleration violations, and output is
 deterministic. The full algorithm is described in [docs/ALGORITHM.md](docs/ALGORITHM.md).
 
@@ -68,12 +68,13 @@ here: they always come from `interface_config.json`.
 
 ## Reproduce our results
 ```
-dotnet test tests/HeatController.Tests                # 15 unit tests
+dotnet test tests/HeatController.Tests                # 16 unit tests
 python tools/bench.py --label baseline --baseline     # organizers' sample controller, seeds 1-10
-python tools/bench.py --label m10                     # our controller, tuning seeds 1-10
-python tools/bench.py --label m10 --holdout           # our controller, holdout seeds 101-110
+python tools/bench.py --label m13                     # our controller, tuning seeds 1-10
+python tools/bench.py --label m13 --holdout           # our controller, holdout seeds 101-110
 python tools/stress.py                                # 15 corrupted-input cases
-python tools/analyze_losses.py m10                    # where the remaining points are lost
+python tools/analyze_losses.py m13                    # where the remaining points are lost
+python tools/ceiling.py 1-10                           # best score possible under our rules
 ```
 `bench.py` generates every scenario with the organizers' `benchmark.py`, runs the controller, scores it with
 the official evaluator, and runs our stricter rule checker (`tools/strict_check.py`). It prints a table and
@@ -81,15 +82,20 @@ saves it to `docs/results/<label>.md`. Generated files go to `runs/`.
 
 | Scenarios (10 seeds each) | Sample controller | Ours, tuning (1-10) | Ours, holdout (101-110) |
 |---|---|---|---|
-| Easy | 94.22 | 97.87 | 97.56 |
-| Medium | 82.07 | 96.36 | 96.08 |
-| Hard | 77.55 | 95.57 | 95.24 |
-| **All** | **84.61** | **96.60** | **96.29** |
+| Easy | 94.22 | 97.93 | 97.63 |
+| Medium | 82.07 | 96.42 | 96.14 |
+| Hard | 77.55 | 95.63 | 95.30 |
+| **All** | **84.61** | **96.66** | **96.36** |
+| Honest ceiling (perfect knowledge, same rules) | – | 97.02 | 96.77 |
 | Shots per scenario (ammo 20) | 213 | 19.3, 100% good | 20.0, 100% good |
 | Strict-rule violations | 15,230 | 0 | 0 |
 
 The per-category breakdown is in [docs/results/](docs/results/). Design decisions and the bench evidence for
 each are in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+The honest ceiling (`tools/ceiling.py`) is what a controller with perfect knowledge of the hidden truth
+would score while obeying the same rules we do: it reports the target it actually aims at, stays within
+the launcher range, stops when movement is forbidden, and respects the acceleration limits.
 
 ## Algorithm overview
 Validate → Track → Select → Aim → Drive → Fire → Safety gate → Clamp, once per frame:

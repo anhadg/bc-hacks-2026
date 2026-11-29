@@ -37,7 +37,7 @@ public sealed class DriveController
 
         if (ctx.Safety.CollisionWarning)
         {
-            c.Vx = Math.Min(c.Vx, 0.0);
+            c.Vx = Math.Min(c.Vx, _set.CollisionMaxForward);
             double planar = MathUtil.Hypot(c.Vx, c.Vy);
             if (planar > _set.CollisionMaxSpeed)
             {

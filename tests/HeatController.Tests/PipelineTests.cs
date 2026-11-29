@@ -85,4 +85,21 @@ public class PipelineTests
         Assert.Equal(555, tm.Tracks[0].ExternalTrackId);
         Assert.Equal(1L, tm.Tracks[0].VotedArmorId);
     }
+
+    [Fact]
+    public void FireController_NeverFiresAtTentativeTrack()
+    {
+        var cfg = new InterfaceConfig();
+        var set = new ControllerSettings { ConfirmHits = 2 };
+        var det = new CleanDetection(100, 1, 4, 0, 0.5, 0, 0, 0.9, 0);
+        var track = new KalmanTrack(1, det, 0, set); // one hit: tentative
+        var ctx = new FrameContext
+        {
+            Time = 5, Dt = 0.05, MatchTimeRemaining = 25, LauncherYaw = 0, LauncherPitch = 0.12,
+            Safety = new SafetyFlags(false, true, true, true, true, true, false, false, false, false),
+        };
+        var aim = new AimSolution(0, 0.12, 4, 0.001, false);
+        Assert.False(track.Confirmed);
+        Assert.Equal(FireReason.StaleTarget, new FireController(cfg, set).Decide(track, aim, ctx, 0, 0.12));
+    }
 }

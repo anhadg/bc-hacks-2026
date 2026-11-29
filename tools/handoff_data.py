@@ -3,7 +3,7 @@
 docs/handoff/handoff.html from docs/handoff/template.html.
 
 Uses one practice scenario (default hard_1) already run by `bench.py --label baseline --baseline`
-and `bench.py --label m10`. For each frame: ideal launcher yaw (hidden truth), the yaw commanded by
+and `bench.py --label m13`. For each frame: ideal launcher yaw (hidden truth), the yaw commanded by
 the sample controller and by ours, which track each one selected, and every shot with whether the
 official evaluator counts it as good.
 """
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 def rows(p): return list(csv.DictReader(open(p, encoding="utf-8-sig")))
 
-def main(scn="hard_1", ours="m10", base="baseline"):
+def main(scn="hard_1", ours="m13", base="baseline"):
     obs = rows(ROOT / f"runs/scenarios/{scn}/observations.csv")
     truth = rows(ROOT / f"runs/scenarios/{scn}/ground_truth.csv")
     out = {"scenario": scn, "t": [], "ideal_yaw": [], "preferred": [], "series": {}}

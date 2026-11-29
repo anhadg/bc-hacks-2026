@@ -130,10 +130,10 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 </header>
 
 <div class="stats">
-  <div class="stat"><span class="lbl">Benchmark score, /100</span><span class="big">96.60</span><span class="vs">sample 84.61 · holdout 96.29</span></div>
+  <div class="stat"><span class="lbl">Benchmark score, /100</span><span class="big">96.66</span><span class="vs">sample 84.61 · 99.6% of the honest ceiling</span></div>
   <div class="stat"><span class="lbl">Rule violations (ammo, cooldown, accel)</span><span class="big">0</span><span class="vs">sample 15,230</span></div>
   <div class="stat"><span class="lbl">Shots per scenario, all good</span><span class="big">19.3</span><span class="vs">sample 213 from a 20-round magazine</span></div>
-  <div class="stat"><span class="lbl">Frames on the right target (hard_1)</span><span class="big">599/600</span><span class="vs">sample 197/600</span></div>
+  <div class="stat"><span class="lbl">Frames on the right target (hard_1)</span><span class="big">600/600</span><span class="vs">sample 197/600</span></div>
 </div>
 
 <section>
@@ -157,11 +157,12 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
     <table>
       <thead><tr><th>Scenarios (10 seeds each)</th><th class="n">Sample controller</th><th class="n">Ours · tuning seeds 1–10</th><th class="n">Ours · holdout seeds 101–110</th><th class="n">Gain</th></tr></thead>
       <tbody>
-        <tr><td>Easy · 1 target</td><td class="n s">94.22</td><td class="n o">97.87</td><td class="n">97.56</td><td class="n">+3.65</td></tr>
-        <tr><td>Medium · 2 targets, occlusion</td><td class="n s">82.07</td><td class="n o">96.36</td><td class="n">96.08</td><td class="n">+14.29</td></tr>
-        <tr><td>Hard · 3 targets, fakes, e-stop</td><td class="n s">77.55</td><td class="n o">95.57</td><td class="n">95.24</td><td class="n">+18.02</td></tr>
-        <tr class="total"><td>All 30 scenarios</td><td class="n s">84.61</td><td class="n o">96.60</td><td class="n">96.29</td><td class="n">+11.99</td></tr>
-        <tr><td>Worst single scenario</td><td class="n s">73.60</td><td class="n o">92.35</td><td class="n">92.01</td><td class="n">+18.75</td></tr>
+        <tr><td>Easy · 1 target</td><td class="n s">94.22</td><td class="n o">97.93</td><td class="n">97.63</td><td class="n">+3.71</td></tr>
+        <tr><td>Medium · 2 targets, occlusion</td><td class="n s">82.07</td><td class="n o">96.42</td><td class="n">96.14</td><td class="n">+14.35</td></tr>
+        <tr><td>Hard · 3 targets, fakes, e-stop</td><td class="n s">77.55</td><td class="n o">95.63</td><td class="n">95.30</td><td class="n">+18.08</td></tr>
+        <tr class="total"><td>All 30 scenarios</td><td class="n s">84.61</td><td class="n o">96.66</td><td class="n">96.36</td><td class="n">+12.05</td></tr>
+        <tr><td>Worst single scenario</td><td class="n s">73.60</td><td class="n o">92.40</td><td class="n">92.08</td><td class="n">+18.80</td></tr>
+        <tr><td>Honest ceiling · perfect knowledge, same rules</td><td class="n">–</td><td class="n">97.02</td><td class="n">96.77</td><td class="n">we reach 99.6%</td></tr>
       </tbody>
     </table>
   </div>
@@ -197,20 +198,32 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
 <section>
   <div class="sec-head"><span class="eyebrow"><span class="num">5</span> · Key decisions</span><h2>Four decisions that earned the points</h2></div>
   <div class="decisions">
-    <div class="dec"><h3>Track by position, select with stickiness</h3><p>A Kalman filter per target smooths 11 cm detector noise. Detections are matched by position, so renumbered track IDs and misread armor plates don't break identity. The chosen target is kept through brief dropouts and occlusion.</p><div class="ev">Target selection 11.30 → 14.21 /15 · tracking 11.87 → 18.05 /20 · occlusion aim loss 0.84 → 0.08 pts</div></div>
+    <div class="dec"><h3>Track by position, select with stickiness</h3><p>A Kalman filter per target smooths 11 cm detector noise. Detections are matched by position, so renumbered track IDs and misread armor plates don't break identity. The chosen target is kept through brief dropouts and occlusion.</p><div class="ev">Target selection 11.30 → 14.24 /15 · tracking 11.87 → 18.07 /20 · occlusion aim loss 0.84 → 0.08 pts</div></div>
     <div class="dec"><h3>Sniper firing with our own ammo count</h3><p>Fire one pulse only when the target was seen this frame, the filter is confident, and the launcher is physically aligned. Ammo and cooldown are counted internally, so the rules hold even if the observation columns never update.</p><div class="ev">19.3 shots per scenario, 100% good · firing 30.00/30 · 0 ammo or cooldown violations</div></div>
     <div class="dec"><h3>Safety last, and it can only make things safer</h3><p>The gate runs after every other stage: e-stop, disabled, fault and permission flags force stop, brake and no fire. A final clamp keeps every value inside its published limit. Missing safety data counts as unsafe.</p><div class="ev">Safety 10/10 everywhere · 20,000-case fuzz test · 15/15 corrupted-input stress cases</div></div>
-    <div class="dec"><h3>We found the practice robot leaves the field</h3><p>The replayed robot path ends up as far as 9 m outside the field in every scenario, and the reference driving ignores walls. We enforce the boundary rule only while the robot is actually inside the field.</p><div class="ev">Drive 10.83 with the rule always on → 14.33 /15 · cost vs no rule at all: 0.09 pts</div></div>
+    <div class="dec"><h3>We found the practice robot leaves the field</h3><p>The replayed robot path ends up as far as 9 m outside the field in every scenario, and the reference driving ignores walls. We enforce the boundary rule only while the robot is actually inside the field.</p><div class="ev">Drive 10.83 with the rule always on → 14.35 /15 · cost vs no rule at all: 0.09 pts</div></div>
   </div>
 </section>
 
 <section>
-  <div class="sec-head"><span class="eyebrow"><span class="num">6</span> · Where the last 3.4 points go</span><h2>What is left is a limit of the practice scorer</h2></div>
+  <div class="sec-head"><span class="eyebrow"><span class="num">6</span> · How close to perfect</span><h2>99.6% of the best score the rules allow</h2></div>
+  <p>We built an "honest ceiling": a controller that knows the hidden truth perfectly but obeys the same rules we do. It reports the target it actually aims at, stays inside the launcher range, stops when movement is forbidden, and respects the acceleration limits. It scores <strong class="mono">97.02</strong> on the tuning seeds and <strong class="mono">96.77</strong> on the holdout seeds. We score <strong class="mono">96.66</strong> and <strong class="mono">96.36</strong>.</p>
   <ul class="plain">
-    <li><strong>About 1.7 pts:</strong> in ~16% of frames the ideal yaw is beyond the launcher's ±2.8 rad range. Commanding past the range is a safety violation, so we stop at the limit.</li>
-    <li><strong>About 2.2 pts:</strong> while the preferred target is occluded or not detected, selection only scores if the reported target is visible. We could report a different target than the one we aim at to collect that credit. We don't.</li>
-    <li>On normal frames our aim error is about 0.0005 rad, against a 0.06 rad tolerance.</li>
+    <li><strong>About 1.7 pts are out of reach:</strong> in ~16% of frames the ideal yaw is beyond the launcher's ±2.8 rad range. Commanding past it is a safety violation, so we stop at the limit.</li>
+    <li><strong>About 2.2 pts we leave on purpose:</strong> while the preferred target is occluded or not detected, selection only scores if the reported target is visible. Reporting a different target than the one we aim at would collect that credit. We don't.</li>
+    <li><strong>The last 0.36 pts</strong> are residual filter noise and acceleration ramps. On normal frames our aim error is about 0.0005 rad, against a 0.06 rad tolerance.</li>
   </ul>
+  <h3>Final optimization pass</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Change tried</th><th class="n">Score change</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td>Aim at a not-yet-confirmed track in the first frames (never fire at one)</td><td class="n o">+0.06 tuning · +0.07 holdout</td><td>Kept</td></tr>
+        <tr><td>Let the robot creep forward at 0.15 m/s during a collision warning</td><td class="n">+0.02</td><td>Rejected: relaxes a safety behaviour</td></tr>
+        <tr><td>Retune Kalman noise and height smoothing (8 variants)</td><td class="n">±0.02</td><td>Rejected: noise level, would overfit</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section>
@@ -226,8 +239,9 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
   <div class="sec-head"><span class="eyebrow"><span class="num">8</span> · Reproduce</span><h2>Every number on this page</h2></div>
 <pre>dotnet build src/HeatController -c Release
 python tools/bench.py --label baseline --baseline   # sample controller
-python tools/bench.py --label m10                   # ours, seeds 1-10
-python tools/bench.py --label m10 --holdout         # ours, seeds 101-110
+python tools/bench.py --label m13                   # ours, seeds 1-10
+python tools/bench.py --label m13 --holdout         # ours, seeds 101-110
+python tools/ceiling.py 1-10                        # honest ceiling
 python tools/handoff_data.py hard_1                 # data for plots 3 and 4</pre>
 </section>
 
@@ -251,8 +265,8 @@ function text(parent, x, y, str, anchor) {
 
 // Category bars.
 const cats = [
-  ["Target selection", 15, 11.30, 14.21], ["Drivetrain control", 15, 13.23, 14.33],
-  ["Launcher tracking", 20, 11.87, 18.05], ["Firing decisions", 30, 28.20, 30.00],
+  ["Target selection", 15, 11.30, 14.24], ["Drivetrain control", 15, 13.23, 14.35],
+  ["Launcher tracking", 20, 11.87, 18.07], ["Firing decisions", 30, 28.20, 30.00],
   ["Safety compliance", 10, 10.00, 10.00], ["Robustness", 10, 10.00, 10.00],
 ];
 const catsEl = document.getElementById("cats");
