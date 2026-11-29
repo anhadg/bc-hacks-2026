@@ -1,0 +1,10 @@
+{
+  "_comment": "Optional overrides for src/HeatController/Config/ControllerSettings.cs. Copy to controller_settings.json next to the executable, or pass the path as the 4th argument. Any subset of keys is allowed.",
+  "UseLead": false,
+  "UseGravity": false,
+  "CompensateRobotVelocity": false,
+  "Selection": "ArmorPriority",
+  "ArmorPriority": [1, 2, 3, 4, 5],
+  "MinConfidence": 0.58,
+  "MaxCoastSeconds": 2.0
+}
