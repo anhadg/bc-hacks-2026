@@ -6,3 +6,6 @@ publish/
 .vs/
 __pycache__/
 *.pyc
+
+# internal team documents (kept local, not published)
+docs/journal/

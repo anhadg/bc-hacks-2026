@@ -1,4 +1,4 @@
-# Heat Controller — Autonomous Targeting and Control Policy
+# Heat Controller: Autonomous Targeting and Control Policy
 
 Our entry for the Heat Robotics **Autonomous Targeting and Control Policy Challenge**: an offline autonomous
 controller written in C# (.NET 8). It reads a time-stamped stream of robot, launcher, computer-vision and
