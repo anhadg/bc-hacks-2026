@@ -1,4 +1,4 @@
-# Heat Robotics Challenge — Autonomous Targeting Controller
+# Heat Robotics Challenge: Autonomous Targeting Controller
 
 An offline autonomous targeting and control controller written in C# (.NET 8). It reads `observations.csv`,
 processes the frames in order, and writes `commands.csv`, one row per frame. The organizers' interface
