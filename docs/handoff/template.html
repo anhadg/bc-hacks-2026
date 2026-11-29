@@ -1,0 +1,344 @@
+<title>Heat Controller Hand-off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single technical-brief column (max 1040px); stat strip, pipeline, then evidence sections, each a numbered talking point for the deck. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #16212b;
+  --muted: #566573;
+  --line: #d6dde4;
+  --ours: #0b7a75;
+  --ours-soft: #d3eeec;
+  --sample: #b5651d;
+  --sample-soft: #f5e3d2;
+  --ideal: #16212b;
+  --good: #2e8540;
+  --bad: #c0392b;
+  --band: rgba(22, 33, 43, 0.06);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f161c; --surface: #17212a; --ink: #e6edf2; --muted: #9aabb8; --line: #2a3843;
+    --ours: #3cc2b9; --ours-soft: #173b3a; --sample: #e3a05f; --sample-soft: #3d2b1b;
+    --ideal: #e6edf2; --good: #5cc46f; --bad: #ee6a5a; --band: rgba(230, 237, 242, 0.07);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f161c; --surface: #17212a; --ink: #e6edf2; --muted: #9aabb8; --line: #2a3843;
+  --ours: #3cc2b9; --ours-soft: #173b3a; --sample: #e3a05f; --sample-soft: #3d2b1b;
+  --ideal: #e6edf2; --good: #5cc46f; --bad: #ee6a5a; --band: rgba(230, 237, 242, 0.07);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 800; line-height: 1.08; }
+h2 { font-size: 24px; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.lede { font-size: 17px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; }
+.num { font-family: var(--mono); color: var(--ours); }
+.mono, td.n, .tabular { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+
+/* Stat strip */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stat .big { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--ours); font-variant-numeric: tabular-nums; }
+.stat .vs { font-family: var(--mono); font-size: 13px; color: var(--sample); }
+.stat .lbl { font-size: 13px; color: var(--muted); }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Pipeline */
+.pipe { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: stage; }
+.pipe li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; position: relative; counter-increment: stage; min-width: 0; }
+.pipe li::before { content: counter(stage); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.pipe li .cls { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.pipe li p { font-size: 13.5px; }
+.pipe li.gate { border-color: var(--ours); box-shadow: inset 0 0 0 1px var(--ours); background: var(--ours-soft); }
+.pipe li:not(:nth-child(4n))::after { content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .pipe { grid-template-columns: minmax(0, 1fr); }
+  .pipe li::after { display: none; }
+}
+.io { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.io code { background: var(--surface); border: 1px solid var(--line); padding: 2px 8px; border-radius: 4px; color: var(--ink); }
+
+/* Tables */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-family: var(--mono); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+td.n, th.n { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+tr.total td { font-weight: 600; }
+td.o { color: var(--ours); font-weight: 600; }
+td.s { color: var(--sample); }
+
+/* Category bars */
+.cats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 32px; }
+@media (max-width: 760px) { .cats { grid-template-columns: minmax(0, 1fr); } }
+.cat { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cat-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.cat-top .mono { font-size: 13px; color: var(--muted); }
+.bar { height: 10px; background: var(--band); border-radius: 3px; position: relative; overflow: hidden; }
+.bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.bar.s span { background: var(--sample); }
+.bar.o span { background: var(--ours); }
+
+/* Charts */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px 8px; overflow-x: auto; }
+.chart svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.chart text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.caption { font-size: 13.5px; color: var(--muted); max-width: 80ch; }
+
+/* Decisions */
+.decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .decisions { grid-template-columns: minmax(0, 1fr); } }
+.dec { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dec .ev { font-family: var(--mono); font-size: 12.5px; color: var(--ours); background: var(--ours-soft); border-radius: 4px; padding: 6px 8px; }
+ul.plain { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+pre { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.6; }
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Heat Robotics Challenge · presentation hand-off · practice benchmark v1.0.0</div>
+  <h1>Heat Controller: what we built and how it scores</h1>
+  <p class="lede">Everything the deck needs: the pipeline, scores against the organizers' sample controller, the four decisions that earned the points, and two plots. Every number below comes from the official practice evaluator run on 30 scenarios (10 seeds × easy, medium, hard), plus 30 holdout scenarios we never tuned on.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><span class="lbl">Benchmark score, /100</span><span class="big">96.60</span><span class="vs">sample 84.61 · holdout 96.29</span></div>
+  <div class="stat"><span class="lbl">Rule violations (ammo, cooldown, accel)</span><span class="big">0</span><span class="vs">sample 15,230</span></div>
+  <div class="stat"><span class="lbl">Shots per scenario, all good</span><span class="big">19.3</span><span class="vs">sample 213 from a 20-round magazine</span></div>
+  <div class="stat"><span class="lbl">Frames on the right target (hard_1)</span><span class="big">599/600</span><span class="vs">sample 197/600</span></div>
+</div>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">1</span> · Architecture</span><h2>One pass per frame, safety gate last</h2></div>
+  <div class="io"><code>observations.csv</code> → <span>controller</span> → <code>commands.csv</code><span>· C# / .NET 8 · ~0.25 s for 600 frames · no future rows</span></div>
+  <ol class="pipe">
+    <li><h3>Validate</h3><span class="cls">ObservationValidator</span><p>Parse defensively, dead-reckon pose when localization drops, reject stale and low-confidence detections.</p></li>
+    <li><h3>Track</h3><span class="cls">TrackManager · KalmanTrack</span><p>Kalman filter per target, matched by position, not by ID. Armor IDs voted.</p></li>
+    <li><h3>Select</h3><span class="cls">TargetSelector</span><p>Armor priority, sticky through noise and 1.5 s of occlusion.</p></li>
+    <li><h3>Aim</h3><span class="cls">AimSolver</span><p>Yaw and pitch at the filtered target. Lead and gravity behind flags.</p></li>
+    <li><h3>Drive</h3><span class="cls">DriveController</span><p>Close to 4 m standoff, turn to target, obey collision and boundary rules.</p></li>
+    <li><h3>Fire</h3><span class="cls">FireController</span><p>One pulse only when fresh, accurate and aligned. Own ammo and cooldown count.</p></li>
+    <li class="gate"><h3>Safety gate</h3><span class="cls">SafetyGate</span><p>E-stop, disabled, fault, permissions. Can only make a command safer.</p></li>
+    <li><h3>Limit</h3><span class="cls">Limits</span><p>Acceleration ramp (skipped for stops), then clamp to every published limit.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">2</span> · Scores</span><h2>+12 points overall, +18 on hard</h2></div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Scenarios (10 seeds each)</th><th class="n">Sample controller</th><th class="n">Ours · tuning seeds 1–10</th><th class="n">Ours · holdout seeds 101–110</th><th class="n">Gain</th></tr></thead>
+      <tbody>
+        <tr><td>Easy · 1 target</td><td class="n s">94.22</td><td class="n o">97.87</td><td class="n">97.56</td><td class="n">+3.65</td></tr>
+        <tr><td>Medium · 2 targets, occlusion</td><td class="n s">82.07</td><td class="n o">96.36</td><td class="n">96.08</td><td class="n">+14.29</td></tr>
+        <tr><td>Hard · 3 targets, fakes, e-stop</td><td class="n s">77.55</td><td class="n o">95.57</td><td class="n">95.24</td><td class="n">+18.02</td></tr>
+        <tr class="total"><td>All 30 scenarios</td><td class="n s">84.61</td><td class="n o">96.60</td><td class="n">96.29</td><td class="n">+11.99</td></tr>
+        <tr><td>Worst single scenario</td><td class="n s">73.60</td><td class="n o">92.35</td><td class="n">92.01</td><td class="n">+18.75</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>By category, all 30 tuning scenarios (share of the category maximum)</h3>
+  <div class="legend"><span class="key"><span class="sw" style="background:var(--sample)"></span>Sample controller</span><span class="key"><span class="sw" style="background:var(--ours)"></span>Ours</span></div>
+  <div class="cats" id="cats"></div>
+  <p class="caption">Firing is scored per shot, so the sample still scores 28.2/30 while firing 213 shots per scenario. The practice evaluator does not check ammo or cooldown; the challenge description says the final one does. Safety and robustness are full marks for both controllers.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">3</span> · Plot: aim over one hard scenario</span><h2>The sample hops between targets; ours stays on the true one</h2></div>
+  <div class="legend">
+    <span class="key"><span class="sw" style="background:var(--ideal)"></span>Ideal yaw (hidden truth)</span>
+    <span class="key"><span class="sw" style="background:var(--sample)"></span>Sample controller</span>
+    <span class="key"><span class="sw" style="background:var(--ours)"></span>Ours</span>
+    <span class="key"><span class="sw" style="background:var(--band);height:12px"></span>Scripted event</span>
+  </div>
+  <div class="chart"><svg id="yawChart" viewBox="0 0 980 400" role="img" aria-label="Launcher yaw over 30 seconds of scenario hard_1"></svg></div>
+  <p class="caption">Scenario <span class="mono">hard_1</span>, 600 frames at 20 Hz. The sample picks the highest-confidence detection each frame, and confidence is mostly noise. It reports the preferred target on <span class="mono" id="sRight"></span> of 600 frames, and its aim jitters around the truth because it uses raw detections. Ours reports the preferred target on <span class="mono" id="oRight"></span> of 600 frames. It sits on the dashed truth line, coasts on its prediction through the 1 s occlusion, and stops at the launcher limit instead of exceeding it.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">4</span> · Plot: shots over time</span><h2>20 good shots spread over the match, instead of 140 requests</h2></div>
+  <div class="legend">
+    <span class="key"><span class="sw" style="background:var(--good);height:12px;width:3px"></span>Good shot (official evaluator)</span>
+    <span class="key"><span class="sw" style="background:var(--bad);height:12px;width:3px"></span>Bad shot</span>
+    <span class="key"><span class="sw" style="background:var(--band);height:12px"></span>After the 20th shot the magazine is empty</span>
+  </div>
+  <div class="chart"><svg id="shotChart" viewBox="0 0 980 170" role="img" aria-label="Shot timing for both controllers in scenario hard_1"></svg></div>
+  <p class="caption">The sample fires on every aligned frame. A real 20-round launcher with a 0.5 s cooldown would be empty after a few seconds. Ours counts its own ammo and cooldown, waits for a fresh, accurate, aligned shot, and paces the magazine over the remaining time. Every shot we fired was good, across all 60 tuning and holdout scenarios.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">5</span> · Key decisions</span><h2>Four decisions that earned the points</h2></div>
+  <div class="decisions">
+    <div class="dec"><h3>Track by position, select with stickiness</h3><p>A Kalman filter per target smooths 11 cm detector noise. Detections are matched by position, so renumbered track IDs and misread armor plates don't break identity. The chosen target is kept through brief dropouts and occlusion.</p><div class="ev">Target selection 11.30 → 14.21 /15 · tracking 11.87 → 18.05 /20 · occlusion aim loss 0.84 → 0.08 pts</div></div>
+    <div class="dec"><h3>Sniper firing with our own ammo count</h3><p>Fire one pulse only when the target was seen this frame, the filter is confident, and the launcher is physically aligned. Ammo and cooldown are counted internally, so the rules hold even if the observation columns never update.</p><div class="ev">19.3 shots per scenario, 100% good · firing 30.00/30 · 0 ammo or cooldown violations</div></div>
+    <div class="dec"><h3>Safety last, and it can only make things safer</h3><p>The gate runs after every other stage: e-stop, disabled, fault and permission flags force stop, brake and no fire. A final clamp keeps every value inside its published limit. Missing safety data counts as unsafe.</p><div class="ev">Safety 10/10 everywhere · 20,000-case fuzz test · 15/15 corrupted-input stress cases</div></div>
+    <div class="dec"><h3>We found the practice robot leaves the field</h3><p>The replayed robot path ends up as far as 9 m outside the field in every scenario, and the reference driving ignores walls. We enforce the boundary rule only while the robot is actually inside the field.</p><div class="ev">Drive 10.83 with the rule always on → 14.33 /15 · cost vs no rule at all: 0.09 pts</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">6</span> · Where the last 3.4 points go</span><h2>What is left is a limit of the practice scorer</h2></div>
+  <ul class="plain">
+    <li><strong>About 1.7 pts:</strong> in ~16% of frames the ideal yaw is beyond the launcher's ±2.8 rad range. Commanding past the range is a safety violation, so we stop at the limit.</li>
+    <li><strong>About 2.2 pts:</strong> while the preferred target is occluded or not detected, selection only scores if the reported target is visible. We could report a different target than the one we aim at to collect that credit. We don't.</li>
+    <li>On normal frames our aim error is about 0.0005 rad, against a 0.06 rad tolerance.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">7</span> · Open items</span><h2>Waiting on the organizers</h2></div>
+  <ul class="plain">
+    <li>How the preferred target is defined in hidden scenarios. We use armor priority 1→5, which matches the practice data; a different rule is one setting.</li>
+    <li>Whether aim is scored straight-line (like practice) or as a ballistic intercept. Lead and gravity compensation are built and switched off.</li>
+    <li>The validation scenario, for the required <span class="mono">commands.csv</span>. Judges' OS: Windows and Linux self-contained builds are both ready.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sec-head"><span class="eyebrow"><span class="num">8</span> · Reproduce</span><h2>Every number on this page</h2></div>
+<pre>dotnet build src/HeatController -c Release
+python tools/bench.py --label baseline --baseline   # sample controller
+python tools/bench.py --label m10                   # ours, seeds 1-10
+python tools/bench.py --label m10 --holdout         # ours, seeds 101-110
+python tools/handoff_data.py hard_1                 # data for plots 3 and 4</pre>
+</section>
+
+<footer>Generated from the repository's <span class="mono">docs/results/</span> and <span class="mono">docs/handoff/plot_data.json</span>. Algorithm details: <span class="mono">docs/ALGORITHM.md</span>. Decisions with evidence: <span class="mono">docs/DECISIONS.md</span>.</footer>
+</div>
+
+<script>
+const DATA = __DATA__;
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, anchor) {
+  const t = el("text", { x, y, "text-anchor": anchor || "start" }, parent);
+  t.textContent = str;
+  return t;
+}
+
+// Category bars.
+const cats = [
+  ["Target selection", 15, 11.30, 14.21], ["Drivetrain control", 15, 13.23, 14.33],
+  ["Launcher tracking", 20, 11.87, 18.05], ["Firing decisions", 30, 28.20, 30.00],
+  ["Safety compliance", 10, 10.00, 10.00], ["Robustness", 10, 10.00, 10.00],
+];
+const catsEl = document.getElementById("cats");
+for (const [name, max, s, o] of cats) {
+  const d = document.createElement("div");
+  d.className = "cat";
+  d.innerHTML = `<div class="cat-top"><span>${name}</span><span class="mono">${s.toFixed(2)} → <b style="color:var(--ours)">${o.toFixed(2)}</b> / ${max}</span></div>
+    <div class="bar s"><span style="width:${(100 * s / max).toFixed(1)}%"></span></div>
+    <div class="bar o"><span style="width:${(100 * o / max).toFixed(1)}%"></span></div>`;
+  catsEl.appendChild(d);
+}
+
+// Shared time axis.
+const L = 52, R = 968, T0 = 0, T1 = 30;
+const X = t => L + (t - T0) / (T1 - T0) * (R - L);
+const events = [[7, 8, "occlusion"], [11, 12, "disabled"], [15, 16, "collision"], [20, 20.5, "e-stop"]];
+
+// Plot 3: yaw.
+(function () {
+  const svg = document.getElementById("yawChart");
+  const top = 18, bot = 286;
+  const all = DATA.ideal_yaw.concat(DATA.series.sample.yaw, DATA.series.ours.yaw);
+  const ymin = Math.min(-2.8, ...all) - 0.25, ymax = Math.max(...all) + 0.35;
+  const Y = v => top + (ymax - v) / (ymax - ymin) * (bot - top);
+  for (const [a, b, name] of events) {
+    el("rect", { x: X(a), y: top, width: X(b) - X(a), height: bot - top, fill: "var(--band)" }, svg);
+    text(svg, (X(a) + X(b)) / 2, top - 5, name, "middle");
+  }
+  for (let v = Math.ceil(ymin); v <= Math.floor(ymax); v++) {
+    el("line", { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1 }, svg);
+    text(svg, L - 8, Y(v) + 4, v.toFixed(0), "end");
+  }
+  for (const v of [-2.8, 2.8].filter(v => v > ymin && v < ymax)) {
+    el("line", { x1: L, x2: R, y1: Y(v), y2: Y(v), stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "2 4" }, svg);
+  }
+  if (2.8 < ymax) text(svg, R, Y(2.8) - 4, "launcher limit +2.8", "end");
+  if (-2.8 > ymin) text(svg, R, Y(-2.8) + 13, "launcher limit −2.8", "end");
+  text(svg, 14, (top + bot) / 2, "yaw (rad)", "middle").setAttribute("transform", `rotate(-90 14 ${(top + bot) / 2})`);
+
+  function line(values, color, width, dash) {
+    let d = "";
+    for (let i = 0; i < values.length; i++) {
+      const jump = i > 0 && Math.abs(values[i] - values[i - 1]) > Math.PI;
+      d += (i === 0 || jump ? "M" : "L") + X(DATA.t[i]).toFixed(1) + " " + Y(values[i]).toFixed(1);
+    }
+    el("path", { d, fill: "none", stroke: color, "stroke-width": width, "stroke-linejoin": "round", "stroke-dasharray": dash || "none" }, svg);
+  }
+  line(DATA.series.sample.yaw, "var(--sample)", 1.4);
+  line(DATA.series.ours.yaw, "var(--ours)", 2.2);
+  line(DATA.ideal_yaw, "var(--ideal)", 1.2, "4 3");
+
+  // Selection strips: preferred / other / none.
+  const strips = [["Sample", DATA.series.sample.selected, 304, "var(--sample)"], ["Ours", DATA.series.ours.selected, 330, "var(--ours)"]];
+  const w = (R - L) / DATA.t.length + 0.05;
+  for (const [name, sel, y, color] of strips) {
+    text(svg, L - 8, y + 12, name, "end");
+    for (let i = 0; i < sel.length; i++) {
+      const right = sel[i] === DATA.preferred[i];
+      const fill = right ? color : sel[i] === -1 ? "var(--band)" : "var(--bad)";
+      el("rect", { x: X(DATA.t[i]), y, width: w, height: 16, fill, opacity: right ? 0.85 : 0.75 }, svg);
+    }
+  }
+  const right = sel => sel.filter((v, i) => v === DATA.preferred[i]).length;
+  document.getElementById("sRight").textContent = right(DATA.series.sample.selected);
+  document.getElementById("oRight").textContent = right(DATA.series.ours.selected);
+  text(svg, L, 364, "strip: colored = preferred target · red = another target · faint = none", "start");
+  for (let s = 0; s <= 30; s += 5) text(svg, X(s), 388, s + " s", "middle");
+})();
+
+// Plot 4: shots.
+(function () {
+  const svg = document.getElementById("shotChart");
+  const rows = [["Sample", DATA.series.sample.shots, 30], ["Ours", DATA.series.ours.shots, 92]];
+  for (const [name, shots, y] of rows) {
+    el("line", { x1: L, x2: R, y1: y + 22, y2: y + 22, stroke: "var(--line)" }, svg);
+    text(svg, L - 8, y + 26, name, "end");
+    if (shots.length > 20) {
+      const x20 = X(shots[19].t);
+      el("rect", { x: x20 + 1, y: y - 2, width: R - x20 - 1, height: 48, fill: "var(--band)" }, svg);
+    }
+    for (const s of shots) {
+      el("rect", { x: X(s.t) - 1, y: y + 4, width: 2.4, height: 36, fill: s.good ? "var(--good)" : "var(--bad)" }, svg);
+    }
+    const good = shots.filter(s => s.good).length;
+    text(svg, R, y - 6, `${shots.length} shots · ${good} good`, "end");
+  }
+  for (let s = 0; s <= 30; s += 5) text(svg, X(s), 160, s + " s", "middle");
+})();
+</script>
