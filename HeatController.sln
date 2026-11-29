@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{300B219F-B9C5-41D6-8E1E-794849B93482}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HeatController", "src\HeatController\HeatController.csproj", "{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0E7DC055-0E6B-4B9D-A264-111B2CD74954}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HeatController.Tests", "tests\HeatController.Tests\HeatController.Tests.csproj", "{3A5A926B-FE43-4117-9665-E9677A681B25}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3A5A926B-FE43-4117-9665-E9677A681B25}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3A5A926B-FE43-4117-9665-E9677A681B25}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3A5A926B-FE43-4117-9665-E9677A681B25}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3A5A926B-FE43-4117-9665-E9677A681B25}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{E5B7A685-D367-4BB2-9CE1-AD9494E9ADDA} = {300B219F-B9C5-41D6-8E1E-794849B93482}
+		{3A5A926B-FE43-4117-9665-E9677A681B25} = {0E7DC055-0E6B-4B9D-A264-111B2CD74954}
+	EndGlobalSection
+EndGlobal
