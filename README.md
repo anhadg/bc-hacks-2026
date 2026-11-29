@@ -303,7 +303,13 @@ randomized unit test covers NaN, ±∞ and extreme inputs.
 ## 8. Presentation
 
 **Status: pending.** The presentation team is preparing the slides; they will be added to
-[`presentation/`](presentation/).
+[`presentation/`](presentation/). The diagrams for the slides are ready in
+[`presentation/diagrams/`](presentation/diagrams/), as 1920×1080 PNG and SVG:
+- the pipeline, Kalman tracking, matching by position, track lifecycle, target selection, firing checks,
+  safety gate and controller states
+- two charts from real bench data
+
+To regenerate them, run `python tools/make_diagrams.py`.
 
 ---
 
