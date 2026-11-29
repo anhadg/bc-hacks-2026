@@ -33,7 +33,7 @@ tracks targets properly, makes few but accurate shots, and treats safety as the 
 | 2 | Clearly identified program entry point | [`src/HeatController/Program.cs`](src/HeatController/Program.cs) → `HeatController.Program.Main` ([details](#2-program-entry-point)) |
 | 3 | Dependency information | [Dependencies and environment](#3-dependencies-and-environment) |
 | 4 | Instructions for running the controller | [Running the controller](#4-running-the-controller) |
-| 5 | Generated `commands.csv` for the validation scenario | `commands.csv` in the repository root. **Pending:** the organizers have not yet provided the validation scenario; the exact command to generate it is in [section 5](#5-validation-scenario-commandscsv) |
+| 5 | Generated `commands.csv` for the validation scenario | [`commands.csv`](commands.csv) in the repository root, generated from the tester's default scenario ([section 5](#5-validation-scenario-commandscsv)) |
 | 6 | Short description of the algorithm | [Algorithm](#6-algorithm) |
 | 7 | Configuration files required by the controller | [Configuration files](#7-configuration-files) |
 | 8 | Short presentation | [`presentation/`](presentation/). **Pending:** being prepared by the presentation team |
@@ -116,9 +116,32 @@ On Linux, run `chmod +x publish/linux-x64/HeatController` first. The very first 
 
 ## 5. Validation scenario `commands.csv`
 
-**Status: pending.** The challenge description mentions a validation scenario, but it was not included in the
-organizers' package. As soon as it is provided, it will be run with this exact command and the result committed
-as `commands.csv` in the repository root:
+The organizers told us they generate scenarios with `benchmark.py` themselves. No separate validation file was
+included in the package, so [`commands.csv`](commands.csv) is generated from the tester's **default scenario**:
+`benchmark.py generate` with no options, which is seed 42, medium difficulty, 30 s (scenario ID
+`practice_42_medium`). This is also the scenario in the organizers' quick-start guide.
+
+| File | Contents |
+|---|---|
+| [`commands.csv`](commands.csv) | Our controller's output: 600 rows, one per frame |
+| [`validation/observations.csv`](validation/observations.csv) | The input, exactly as `benchmark.py generate` produces it |
+| [`validation/report.txt`](validation/report.txt) | The organizers' evaluator report for this run |
+
+Result: **98.06 / 100**:
+- 20 shots, all successful
+- 0 safety violations and 0 validation errors
+- 0 violations in our strict rule checker
+
+The organizers' sample controller scores 82.05 on the same scenario, firing 182 shots.
+
+To reproduce, from `package/bench/autonomous_control_benchmark/autonomous_control_benchmark/`:
+```
+python benchmark.py generate
+python benchmark.py run -- dotnet <repo>/src/HeatController/bin/Release/net8.0/HeatController.dll {observations} {commands} {config}
+python benchmark.py evaluate
+```
+The generator is deterministic, so this recreates the same `observations.csv` and the same `commands.csv`
+byte for byte. If the organizers provide a different validation scenario, run the controller on it the same way:
 ```
 dotnet src/HeatController/bin/Release/net8.0/HeatController.dll <validation_observations.csv> commands.csv <interface_config.json>
 ```
@@ -195,7 +218,7 @@ age, aim tolerance, field size) is read from `interface_config.json` at runtime.
 ### 6.4 Aim and projectile speed
 - **Yaw** is the bearing to the filtered target relative to the chassis. **Pitch** is
   `atan2(z, horizontal distance)`.
-- **Optional flags, off by default** (pending organizer guidance):
+- **Optional flags, off by default** (`benchmark.py` scores straight line of sight, so they stay off):
   - `UseLead`: aim where the target will be after the projectile's flight time (iterated).
   - `CompensateRobotVelocity`: account for the robot's own motion in the lead calculation.
   - `UseGravity`: low-arc ballistic pitch.
@@ -330,11 +353,13 @@ It prints a table and saves it to `docs/results/<label>.md`. Every design decisi
 tested and rejected (including moving-average and alpha-beta filters in place of the Kalman filter), is
 recorded with its evidence in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-## Assumptions (pending organizer answers)
+## Assumptions
+- **Evaluator:** the organizers told us they use `benchmark.py` themselves. Our design and tuning target it,
+  with holdout seeds standing in for their hidden seeds.
 - **Preferred target:** armor priority 1, 2, 3, 4, 5, which matches the practice data. Set `"Selection": "Score"`
   or change `ArmorPriority` in `controller_settings.json` if the rule is different.
-- **Aim model:** straight line of sight to the target's current position, with no lead and no gravity, as in the
-  practice evaluator. Set `UseLead` / `UseGravity` / `CompensateRobotVelocity` if the final evaluator scores a
+- **Aim model:** straight line of sight to the target's current position, with no lead and no gravity, which is
+  how `benchmark.py` scores aim. Set `UseLead` / `UseGravity` / `CompensateRobotVelocity` if the final evaluator scores a
   ballistic intercept.
 - **Ammo and cooldown:** enforced internally regardless of whether `ammo_remaining` and `cooldown_remaining_s`
   update in the observations.
@@ -355,6 +380,8 @@ src/HeatController/          controller source (Program.cs = entry point)
 tests/HeatController.Tests/  xUnit tests
 tools/                       bench.py, strict_check.py, stress.py, analyze_losses.py, ceiling.py, handoff_data.py
 docs/                        DECISIONS.md, results/ (saved bench tables), handoff/ (presentation material)
+validation/                  input and evaluator report for the submitted commands.csv
+commands.csv                 submitted output for the validation scenario
 presentation/                presentation slides (pending)
 package/                     organizers' files, unmodified
 controller_settings.example.json
