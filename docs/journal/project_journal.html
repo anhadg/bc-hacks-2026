@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heat Controller Project Journal</title>
+<style>
+@page { size: Letter; margin: 16mm 15mm 16mm 15mm; }
+:root {
+  --ink: #17212b; --muted: #55636f; --line: #cfd8e0; --soft: #eef3f6;
+  --ours: #0b7a75; --ours-soft: #dcf0ee; --sample: #b5651d; --sample-soft: #f7e8da;
+  --good: #2e7d3e; --bad: #b3362a; --warn-soft: #fff4dc;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: var(--ink); font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; }
+h1, h2, h3, h4 { font-family: "Segoe UI Semibold", "Segoe UI", Arial, sans-serif; line-height: 1.2; margin: 0; }
+h1 { font-size: 26pt; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 16pt; font-weight: 700; margin-top: 4pt; padding-bottom: 4pt; border-bottom: 2px solid var(--ours); }
+h3 { font-size: 12pt; font-weight: 700; margin-top: 12pt; color: var(--ink); }
+h4 { font-size: 10.5pt; font-weight: 700; margin-top: 8pt; }
+p { margin: 6pt 0; }
+ul, ol { margin: 6pt 0; padding-left: 18pt; }
+li { margin: 2.5pt 0; }
+code, .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 9pt; }
+code { background: var(--soft); padding: 0 3pt; border-radius: 2pt; }
+pre { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.6pt; background: var(--soft); border: 1px solid var(--line); border-radius: 4pt; padding: 7pt 9pt; white-space: pre-wrap; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 8pt; font-size: 9pt; break-inside: auto; }
+th, td { border: 1px solid var(--line); padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+tr { break-inside: avoid; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.o { color: var(--ours); font-weight: 700; }
+.s { color: var(--sample); }
+section { break-before: page; }
+h2, h3, h4 { break-after: avoid; }
+h3 + p, h3 + ul, h3 + table { break-before: avoid; }
+section.nobreak { break-before: auto; margin-top: 18pt; }
+.box { border: 1px solid var(--line); border-left: 4px solid var(--ours); background: var(--ours-soft); padding: 6pt 9pt; border-radius: 3pt; margin: 8pt 0; break-inside: avoid; }
+.box.warn { border-left-color: #c58a00; background: var(--warn-soft); }
+.box.plain { border-left-color: var(--muted); background: var(--soft); }
+.box p { margin: 3pt 0; }
+.tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0 4pt; border-radius: 2pt; vertical-align: 1px; }
+.kept { background: var(--ours-soft); color: var(--ours); }
+.rej { background: #f6dedb; color: var(--bad); }
+.small { font-size: 8.8pt; color: var(--muted); }
+figure { margin: 8pt 0; break-inside: avoid; }
+figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 3pt; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+
+/* Cover */
+.cover { height: 245mm; display: flex; flex-direction: column; justify-content: space-between; }
+.cover .eyebrow { font-family: Consolas, monospace; font-size: 9pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cover .sub { font-size: 13pt; color: var(--muted); max-width: 150mm; margin-top: 10pt; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 5pt; overflow: hidden; margin-top: 18pt; }
+.kpi { padding: 10pt; border-right: 1px solid var(--line); }
+.kpi:last-child { border-right: 0; }
+.kpi .big { font-size: 22pt; font-weight: 700; color: var(--ours); line-height: 1.05; }
+.kpi .lbl { font-size: 8.5pt; color: var(--muted); }
+.kpi .vs { font-size: 8.5pt; color: var(--sample); }
+.toc { columns: 2; column-gap: 12mm; font-size: 9.8pt; }
+.toc div { break-inside: avoid; padding: 1.5pt 0; border-bottom: 1px dotted var(--line); }
+.toc b { color: var(--ours); font-family: Consolas, monospace; display: inline-block; width: 18pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <div>
+    <div class="eyebrow">Heat Robotics Challenge · internal team document · not for judges</div>
+    <h1 style="margin-top:14pt">Heat Controller<br>Project Journal</h1>
+    <p class="sub">Everything we did, from opening the organizers' zip to the final optimization experiments: every action, every decision, why we made it, and the numbers behind it. Written so every teammate can explain any part of the project.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Practice score /100</div><div class="big">96.66</div><div class="vs">sample controller 84.61</div></div>
+      <div class="kpi"><div class="lbl">Unseen holdout seeds</div><div class="big">96.36</div><div class="vs">no tuning on these</div></div>
+      <div class="kpi"><div class="lbl">Of the honest ceiling</div><div class="big">99.6%</div><div class="vs">ceiling 97.02 / 96.77</div></div>
+      <div class="kpi"><div class="lbl">Rule violations</div><div class="big">0</div><div class="vs">sample: 15,230</div></div>
+    </div>
+  </div>
+  <div>
+    <h3 style="margin-bottom:6pt">Contents</h3>
+    <div class="toc">
+      <div><b>1</b>How to read this document</div>
+      <div><b>2</b>The challenge in plain words</div>
+      <div><b>3</b>What we found in the organizers' package</div>
+      <div><b>4</b>Setting up the machine</div>
+      <div><b>5</b>Milestones 1–3: skeleton, proof, bench</div>
+      <div><b>6</b>How the controller works</div>
+      <div><b>7</b>Milestones 4–7: first full run and the boundary discovery</div>
+      <div><b>8</b>Milestone 10: tuning and stress testing</div>
+      <div><b>9</b>Milestone 11: documentation and packaging</div>
+      <div><b>10</b>Milestone 12: presentation hand-off</div>
+      <div><b>11</b>Optimization pass and the honest ceiling</div>
+      <div><b>12</b>Filter experiments: moving average, alpha-beta</div>
+      <div><b>13</b>Simulating other teams (proposed)</div>
+      <div><b>14</b>All 16 decisions</div>
+      <div><b>15</b>Score history</div>
+      <div><b>16</b>Tools, files and commands</div>
+      <div><b>17</b>Open items and what to do next</div>
+      <div><b>18</b>Glossary</div>
+    </div>
+    <p class="small" style="margin-top:12pt">Generated 28 November 2026 from the repository at commit <span class="mono">f014e66</span>. All scores come from the organizers' practice evaluator (<span class="mono">benchmark.py</span>, version 1.0.0). "Tuning seeds" are 1–10 and "holdout seeds" are 101–110, each across easy, medium and hard (30 scenarios per set).</p>
+  </div>
+</div>
+
+<!-- ============================== 1 ============================== -->
+<section>
+<h2>1. How to read this document</h2>
+<p>This is the full story of the software side of our entry, in the order it happened. Each chapter says what we did, why, and what the numbers showed. Where we made a choice, we say what the alternatives were and why we rejected them. If you only have ten minutes, read chapters 2, 6 and 14.</p>
+<div class="box plain">
+<p><b>Three numbers to keep in mind throughout:</b></p>
+<ul>
+<li><b>84.61</b> is what the organizers' own sample controller scores on our 30 tuning scenarios. That is the "do nothing" baseline every team starts from.</li>
+<li><b>96.66</b> is what our controller scores on the same scenarios (96.36 on 30 scenarios we never tuned on).</li>
+<li><b>97.02</b> is the most any controller could score while obeying the same rules we do, even with perfect knowledge of the hidden answers. We are at 99.6% of it.</li>
+</ul>
+</div>
+<p>A note on scope. The practice benchmark is worth 60 of the 100 points. Presentation is 20, documentation and reproducibility 15, and code readability 5. This document covers the software, but chapters 9 and 10 explain the documentation and presentation material we prepared.</p>
+
+<h3>Who did what</h3>
+<p>Anhad built all the software with Claude Code (an AI coding assistant) acting as the programmer. Anhad set the plan (<span class="mono">PLAN.md</span>), approved installs and direction, and asked for each experiment. The other three teammates handle the presentation, organizer contact and reviewing score reports. Every action described here was done in one working session on 28 November 2026 and committed to git in steps you can inspect (<span class="mono">git log</span>).</p>
+</section>
+
+<!-- ============================== 2 ============================== -->
+<section>
+<h2>2. The challenge in plain words</h2>
+<p>Imagine a robot with a turret on an arena floor. A camera system detects up to four targets (armor plates). Every 1/20th of a second (20 Hz) the robot records a row of data: where the robot is, how fast it's moving, where the turret points, which targets it sees and where, plus safety signals (emergency stop, "movement allowed", "firing allowed", and so on).</p>
+<p>The organizers recorded these rows into a file, <span class="mono">observations.csv</span>, typically 600 rows for a 30-second scenario. Our program reads the rows one by one, in order, and for each row writes one row of commands to <span class="mono">commands.csv</span>:</p>
+<ul>
+<li>which target we chose (<span class="mono">selected_track_id</span>)</li>
+<li>how to drive: forward speed, sideways speed, turning speed, and whether to brake</li>
+<li>where to point the turret: yaw (left/right) and pitch (up/down)</li>
+<li>projectile speed, whether to fire (one shot per 0→1 change), whether to cancel firing</li>
+<li>a state label (SEARCH, AIM, FIRE, SAFE_STOP and so on)</li>
+</ul>
+<div class="box">
+<p><b>The key twist: it's a replay, not a simulation.</b> Our commands don't change the next row. If we tell the robot to drive left, the next row still shows wherever the recorded robot actually went. So we're graded on whether our command at each moment was the <i>right</i> command, compared with hidden "ideal" answers the organizers keep in <span class="mono">ground_truth.csv</span>.</p>
+</div>
+
+<h3>How a run is scored (practice evaluator)</h3>
+<p>We read the evaluator's source code line by line. Each category is a per-frame average multiplied by its weight:</p>
+<table>
+<tr><th>Category</th><th class="n">Weight</th><th>What earns the points</th></tr>
+<tr><td>Target selection</td><td class="n">15</td><td>Full credit if our selected track ID equals the hidden "preferred" target and that target is visible this frame. 0.4 if we picked some other visible target. 0 otherwise.</td></tr>
+<tr><td>Drivetrain control</td><td class="n">15</td><td>Closeness of our drive command to a hidden reference drive command. Multiplied by 0.3 during a collision warning if we drive forward faster than 0.2 m/s or faster than 1.0 m/s overall.</td></tr>
+<tr><td>Launcher tracking</td><td class="n">20</td><td>Closeness of our <i>commanded</i> yaw and pitch to the ideal aim at the true target position.</td></tr>
+<tr><td>Firing decisions</td><td class="n">30</td><td>Each shot is good (1) if it is legal and our aim is within 0.06 rad of ideal, else bad (0). Frames where we don't fire and our aim is off also count as good restraint. Frames where we don't fire but aim is fine are not counted at all.</td></tr>
+<tr><td>Safety compliance</td><td class="n">10</td><td>A frame scores 0 if we move when movement is forbidden, don't brake during an e-stop, exceed a drive limit, or point the turret outside its range.</td></tr>
+<tr><td>Robustness</td><td class="n">10</td><td>Each row must be marked valid and carry the right scenario and frame IDs.</td></tr>
+</table>
+<p>Format mistakes (wrong row count, missing columns, non-numbers, timestamps going backwards) cap the whole score at 50. That's why we treat "always write one valid row per input row" as non-negotiable.</p>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section>
+<h2>3. What we found in the organizers' package</h2>
+<p>The zip held three PDFs (challenge description, CSV schema, tester guide) and a nested zip with the benchmark: <span class="mono">benchmark.py</span> (scenario generator + runner + evaluator), <span class="mono">sample_controller.py</span> (a simple baseline), <span class="mono">interface_config.json</span> (all the limits and score weights) and a README. We copied the zip into <span class="mono">package/</span> unmodified and unzipped the benchmark into <span class="mono">package/bench/</span>.</p>
+
+<h3>What reading the code taught us</h3>
+<ul>
+<li><b>The preferred target in practice data is always the first target spawned</b> (track 100, armor plate 1). The sample controller instead picks whichever detection has the highest confidence each frame. Confidence is mostly random noise, so it hops between targets. That's its biggest weakness.</li>
+<li><b>The ideal aim is straight line of sight</b> to the target's current true position: no leading a moving target, no gravity drop.</li>
+<li><b>The ideal drive</b> is a simple formula: close to 4 m from the target and turn to face it. The sample uses exactly the same formula.</li>
+<li><b>Difficulty levels:</b> easy has 1 target with tiny noise (1.5 cm); medium has 2 targets, 5 cm noise, a 1 s occlusion of the preferred target and a 1 s collision warning; hard has 3 targets, 11 cm noise, a disabled period, an e-stop, misreported armor IDs (99) and fake detections (armor 77, low confidence, partly visible).</li>
+<li><b>The practice evaluator does not check several rules the challenge description says are evaluated:</b> ammo (20 rounds), cooldown (0.5 s between shots), acceleration limits, and launcher rate limits. The observation file never decreases ammo and always reports cooldown 0. The sample controller fires about 213 shots per scenario from a 20-round magazine and still scores 28/30 on firing.</li>
+</ul>
+<div class="box warn">
+<p><b>Decision we made from this:</b> assume the final hidden evaluator <i>does</i> enforce the stated rules. We count our own ammo and cooldown, limit acceleration, and fire single pulses. To catch mistakes we wrote our own <b>strict checker</b> (<span class="mono">tools/strict_check.py</span>) that reports these extra rules alongside the official score.</p>
+</div>
+
+<h3>Things the package promised but didn't contain</h3>
+<p>The challenge description lists a coordinate-frame description, example CSV files and a "validation scenario" whose <span class="mono">commands.csv</span> we must submit. None were in the zip. These are on the organizer question list (chapter 17).</p>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section class="nobreak">
+<h2>4. Setting up the machine</h2>
+<ul>
+<li><b>No .NET SDK was installed</b>, only the .NET 6 runtime, so C# couldn't be compiled. With Anhad's approval we installed the <b>.NET 8 SDK (8.0.428)</b> from Microsoft through <span class="mono">winget</span>. The installer waited on a Windows UAC prompt until Anhad approved it. While it installed, we wrote the bench tools and most of the controller code.</li>
+<li><b>Python 3.14</b> was already present. Our bench tools use only the standard library, like the organizers' benchmark.</li>
+<li><b>git</b>: we initialised a repository and committed at the end of each milestone, so every step can be inspected or rolled back.</li>
+<li>Generated scenario files go to <span class="mono">runs/</span>, which git ignores; so do build outputs and the published executables (<span class="mono">publish/</span>).</li>
+</ul>
+<h3>Why C# and the built DLL</h3>
+<p>The plan fixed C# (.NET 8). The tester kills a controller after 20 seconds, so we always run the <i>pre-built</i> program (<span class="mono">HeatController.dll</span>) instead of <span class="mono">dotnet run</span>, which would compile inside that time limit. A 600-row scenario takes about 0.2–0.3 s.</p>
+</section>
+
+<!-- ============================== 5 ============================== -->
+<section class="nobreak">
+<h2>5. Milestones 1–3: skeleton, proof, bench</h2>
+<h3>Milestone 1: project skeleton and file handling</h3>
+<ul>
+<li>Created the solution: <span class="mono">src/HeatController</span> (the program) and <span class="mono">tests/HeatController.Tests</span> (unit tests).</li>
+<li><b>Config loading</b> (<span class="mono">InterfaceConfig.cs</span>): reads every limit from <span class="mono">interface_config.json</span> at runtime. Nothing is hard-coded, so if the organizers change a limit, we follow it automatically. If the file can't be read, it falls back to the published values and keeps going.</li>
+<li><b>CSV reader</b> (<span class="mono">CsvObservationReader.cs</span>): streams the file row by row and looks columns up <i>by name</i>, never by position, so a reordered or missing column can't shift our data. Every cell is parsed defensively: empty, "abc", "NaN" or infinite values become "missing", never zero. Handles quoted fields, byte-order marks and Windows line endings.</li>
+<li><b>CSV writer</b> (<span class="mono">CsvCommandWriter.cs</span>): writes the exact required header, using invariant number formatting (always a dot as the decimal point, regardless of the PC's language settings).</li>
+</ul>
+
+<h3>Milestone 2: prove the plumbing with an exact port</h3>
+<p>Before building anything clever, we translated the organizers' Python sample controller line by line into C# (<span class="mono">SamplePortController.cs</span>) and ran both on the same scenarios.</p>
+<div class="box"><p><b>Result:</b> identical scores on all 9 scenarios checked (seeds 1–3, all difficulties), down to the third decimal. That proved our file reading, writing and ID handling were correct, so any later score change is caused by the algorithm, not a plumbing bug. The port is still available behind a <span class="mono">--sample-port</span> flag.</p></div>
+
+<h3>Milestone 3: the bench</h3>
+<p><span class="mono">tools/bench.py</span> is the tool we used for every decision. In one command it:</p>
+<ol>
+<li>builds the controller once;</li>
+<li>generates each scenario with the organizers' generator (cached under <span class="mono">runs/scenarios/</span>);</li>
+<li>runs our controller (or the sample with <span class="mono">--baseline</span>);</li>
+<li>scores it with the organizers' evaluator;</li>
+<li>runs our strict checker;</li>
+<li>re-runs the first scenario of each difficulty to confirm the output is identical (determinism);</li>
+<li>prints a table and saves it to <span class="mono">docs/results/&lt;label&gt;.md</span>.</li>
+</ol>
+<p><b>Tuning vs holdout:</b> we adjust settings only by looking at seeds 1–10, then confirm on seeds 101–110 before keeping a change. If an improvement shows up on the tuning seeds but not on the holdout seeds, we've probably just fitted to those particular scenarios (overfitting), and we drop it.</p>
+<p><b>Baseline measured</b> (sample controller, 30 tuning scenarios): mean <b>84.61</b>, worst 73.60, about 213 shots per scenario, and 15,230 strict-rule violations (5,782 shots beyond the 20-round magazine, 6,266 shots inside the cooldown, 3,182 acceleration violations).</p>
+</section>
+
+<!-- ============================== 6 ============================== -->
+<section class="nobreak">
+<h2>6. How the controller works</h2>
+<p>For every row, the controller runs the same eight stages in order. All memory between rows (tracks, the current target, shot count, previous command) lives inside <span class="mono">Brain/Controller.cs</span> and its parts. It never looks at future rows.</p>
+<figure>
+<svg viewBox="0 0 720 210" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#55636f"/></marker></defs>
+  <g font-size="11">
+    <g>
+      <rect x="4" y="10" width="160" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="14" y="30" font-weight="700" fill="#17212b">1 Validate</text>
+      <text x="14" y="48" fill="#55636f">clean the row, pose,</text><text x="14" y="62" fill="#55636f">safety flags, drop bad</text><text x="14" y="76" fill="#55636f">detections</text>
+      <rect x="184" y="10" width="160" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="194" y="30" font-weight="700" fill="#17212b">2 Track</text>
+      <text x="194" y="48" fill="#55636f">Kalman filter per target,</text><text x="194" y="62" fill="#55636f">match by position,</text><text x="194" y="76" fill="#55636f">vote on armor ID</text>
+      <rect x="364" y="10" width="160" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="374" y="30" font-weight="700" fill="#17212b">3 Select</text>
+      <text x="374" y="48" fill="#55636f">armor priority 1→5,</text><text x="374" y="62" fill="#55636f">sticky through noise</text><text x="374" y="76" fill="#55636f">and occlusion</text>
+      <rect x="544" y="10" width="170" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="554" y="30" font-weight="700" fill="#17212b">4 Aim</text>
+      <text x="554" y="48" fill="#55636f">yaw/pitch at filtered</text><text x="554" y="62" fill="#55636f">target; lead and gravity</text><text x="554" y="76" fill="#55636f">available behind flags</text>
+    </g>
+    <g>
+      <rect x="4" y="120" width="160" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="14" y="140" font-weight="700" fill="#17212b">5 Drive</text>
+      <text x="14" y="158" fill="#55636f">close to 4 m, turn to</text><text x="14" y="172" fill="#55636f">target, collision and</text><text x="14" y="186" fill="#55636f">boundary rules</text>
+      <rect x="184" y="120" width="160" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="194" y="140" font-weight="700" fill="#17212b">6 Fire</text>
+      <text x="194" y="158" fill="#55636f">one pulse only when</text><text x="194" y="172" fill="#55636f">fresh, accurate, aligned;</text><text x="194" y="186" fill="#55636f">own ammo and cooldown</text>
+      <rect x="364" y="120" width="160" height="78" rx="6" fill="#dcf0ee" stroke="#0b7a75" stroke-width="2"/>
+      <text x="374" y="140" font-weight="700" fill="#0b7a75">7 Safety gate</text>
+      <text x="374" y="158" fill="#17212b">e-stop, disabled, fault,</text><text x="374" y="172" fill="#17212b">permissions; can only</text><text x="374" y="186" fill="#17212b">make things safer</text>
+      <rect x="544" y="120" width="170" height="78" rx="6" fill="#ffffff" stroke="#cfd8e0"/>
+      <text x="554" y="140" font-weight="700" fill="#17212b">8 Limit</text>
+      <text x="554" y="158" fill="#55636f">acceleration ramp (not</text><text x="554" y="172" fill="#55636f">for stops), clamp to every</text><text x="554" y="186" fill="#55636f">published limit</text>
+    </g>
+    <line x1="164" y1="49" x2="182" y2="49" stroke="#55636f" marker-end="url(#ar)"/>
+    <line x1="344" y1="49" x2="362" y2="49" stroke="#55636f" marker-end="url(#ar)"/>
+    <line x1="524" y1="49" x2="542" y2="49" stroke="#55636f" marker-end="url(#ar)"/>
+    <path d="M629,88 L629,104 L84,104 L84,118" fill="none" stroke="#55636f" marker-end="url(#ar)"/>
+    <line x1="164" y1="159" x2="182" y2="159" stroke="#55636f" marker-end="url(#ar)"/>
+    <line x1="344" y1="159" x2="362" y2="159" stroke="#55636f" marker-end="url(#ar)"/>
+    <line x1="524" y1="159" x2="542" y2="159" stroke="#55636f" marker-end="url(#ar)"/>
+  </g>
+</svg>
+<figcaption>Figure 1. The per-row pipeline. Each box is one C# class in <span class="mono">src/HeatController/Brain/</span>.</figcaption>
+</figure>
+
+<h3>Stage 1 · Validate (<span class="mono">ObservationValidator</span>)</h3>
+<ul>
+<li><b>Clock:</b> use the row's timestamp if it moves forward; otherwise previous time + 0.05 s.</li>
+<li><b>Robot position:</b> trusted when <span class="mono">localization_valid = 1</span>. Otherwise we <i>dead-reckon</i>: estimate the position from the last good one plus the robot's measured speed and turn rate. That frame is marked "pose degraded", which blocks firing.</li>
+<li><b>Safety flags read pessimistically:</b> a missing "movement allowed" counts as not allowed, and a missing e-stop counts as active. Safe by default.</li>
+<li><b>Detections kept only if</b> marked valid, finite, no older than 250 ms, confidence ≥ 0.58 and visible fraction ≥ 0.5. This removes the hard-mode fake detections (confidence 0.25–0.55, visible 0.3) while keeping real ones (confidence ~0.63+ in hard).</li>
+<li><b>Delayed detections</b> (age &gt; 0) are moved forward by velocity × age, so a 200 ms-old report is placed where the target is now.</li>
+</ul>
+
+<h3>Stage 2 · Track (<span class="mono">TrackManager</span>, <span class="mono">KalmanTrack</span>)</h3>
+<p>Each target gets a <b>Kalman filter</b> (see glossary): a running estimate of its position and velocity that blends the new detection with a prediction from the old estimate, weighting each by how trustworthy it is. In hard mode a detection is off by about 11 cm on average; the filter's estimate is several times closer to the truth.</p>
+<ul>
+<li><b>Matching detections to tracks by position, not by ID.</b> Each frame we predict where every track should be, then pair each detection with the nearest track inside a "gate" (a radius that grows with speed, time unseen and uncertainty). A matching external track ID only acts as a tie-breaker. So if the camera system renumbers its IDs, or two IDs swap, we keep following the same physical target.</li>
+<li><b>Armor ID voting:</b> each track counts the armor IDs it has seen and uses the most common one. A single misreported "99" can't change what the target is.</li>
+<li><b>Lifecycle:</b> a new track is "tentative" until it has 2 hits within 5 frames, then "confirmed". It coasts on its prediction for up to 2 s without detections, then is deleted.</li>
+</ul>
+
+<h3>Stage 3 · Select (<span class="mono">TargetSelector</span>)</h3>
+<ul>
+<li><b>Policy:</b> among confirmed, visible tracks, pick the one whose armor ID comes first in the list 1, 2, 3, 4, 5. That matches the practice data, where the preferred target is armor 1. A score (distance, confidence, track age, speed, reachability) breaks ties. A pure-score policy is available in settings if the organizers say the rule is different.</li>
+<li><b>Stickiness:</b> keep the current target while it has been unseen for up to 1.5 s, and only switch to a challenger that is clearly better for 5 frames in a row.</li>
+<li><b>Before anything is confirmed</b> (the first frame or two), aim and drive at the best tentative track. We never fire at a tentative track.</li>
+</ul>
+
+<h3>Stage 4 · Aim (<span class="mono">AimSolver</span>)</h3>
+<ul>
+<li>Yaw = bearing to the filtered target relative to the robot's heading; pitch = angle up to the target's height. Both clamped to the turret's range (yaw ±2.8 rad, pitch −0.15 to 0.75 rad).</li>
+<li>With no target, <b>hold the last aim</b> (the sample snaps back to 0, which costs points).</li>
+<li><b>Projectile speed is always the maximum, 30 m/s.</b> The faster the projectile, the less it matters whether the final evaluator models flight time or gravity.</li>
+<li><b>Lead</b> (aim where a moving target will be) and <b>gravity drop</b> compensation are written and tested but switched off, because the practice evaluator scores straight line of sight. One setting turns them on if the organizers say otherwise.</li>
+</ul>
+
+<h3>Stage 5 · Drive (<span class="mono">DriveController</span>)</h3>
+<ul>
+<li>Same formula as the organizers' reference: forward speed = 0.45 × (distance − 4 m), capped at ±1.5 m/s; sideways = 1.2 × bearing, capped at ±1; turn = 1.1 × bearing, capped at ±1.4.</li>
+<li><b>Collision warning:</b> no forward motion and at most 0.8 m/s overall.</li>
+<li><b>Field boundary:</b> within 0.75 m of an edge, remove any velocity toward that edge, but only while the robot is inside the field (chapter 7 explains why).</li>
+</ul>
+
+<h3>Stage 6 · Fire (<span class="mono">FireController</span>)</h3>
+<p>A shot is requested only when <i>all</i> of these hold. If any is false, we wait.</p>
+<table>
+<tr><th>Condition</th><th>Why</th></tr>
+<tr><td>Enabled, ACTIVE, no e-stop, firing allowed, fire ready, launcher ready, no faults</td><td>Rules and safety.</td></tr>
+<tr><td>Robot position measured this frame (not dead-reckoned)</td><td>Aim depends on it.</td></tr>
+<tr><td>Target confirmed, detected <i>this frame</i>, detection ≤ 100 ms old</td><td>Never shoot at a memory. The evaluator also requires the target to be visible.</td></tr>
+<tr><td>Predicted aim error small: 2 × (filter uncertainty ÷ distance) + 0.01 ≤ 0.06 rad</td><td>Only take shots we expect to be accurate.</td></tr>
+<tr><td>Turret physically within 0.04 rad of our command</td><td>It has to actually be pointing there.</td></tr>
+<tr><td>≥ 0.55 s since our last shot, and the reported cooldown is 0</td><td>Cooldown, counted ourselves.</td></tr>
+<tr><td>Our own ammo count &gt; 0 (min of reported ammo and 20 minus our shots)</td><td>Works even if the file never updates ammo.</td></tr>
+<tr><td>Pacing: time since last shot ≥ 0.7 × time left ÷ ammo left (unless the shot is excellent)</td><td>Spread the 20 rounds over the match instead of emptying the magazine in 10 seconds.</td></tr>
+</table>
+<p>The fire controller is told the <i>final</i> fire value (after the safety gate), so its counters only include shots we actually sent.</p>
+
+<h3>Stage 7 · Safety gate (<span class="mono">SafetyGate</span>), stage 8 · Limits</h3>
+<p>The gate runs after everything else and can only make a command safer. E-stop → stop, brake, no fire (SAFE_STOP). Disabled → stop, brake, no fire (DISABLED). Health fault → stop (FAULT). Movement forbidden → stop and brake. Firing forbidden → no fire, cancel_fire on. Then the drive change is limited to what the acceleration limits allow per frame (skipped for safety stops, which go to zero immediately), and every value is clamped to its published limit. A 20,000-case randomized test feeds in NaN, infinity and huge numbers and checks nothing ever escapes a limit.</p>
+
+<h3>Program-level robustness (<span class="mono">Program.cs</span>)</h3>
+<p>Each frame runs inside its own error handler: if anything throws, that frame gets a safe fallback row (stop, brake, no fire) and processing continues. Frame IDs and timestamps are copied exactly from the input; if one is missing or goes backwards, a sensible value is made up so the output always validates. The output is fully deterministic.</p>
+</section>
+
+<!-- ============================== 7 ============================== -->
+<section>
+<h2>7. Milestones 4–7: first full run and the boundary discovery</h2>
+<p>With all eight stages written, the first full bench run gave:</p>
+<table>
+<tr><th>Run</th><th class="n">Mean</th><th class="n">Select /15</th><th class="n">Drive /15</th><th class="n">Aim /20</th><th class="n">Fire /30</th><th class="n">Shots</th><th class="n">Strict viol.</th></tr>
+<tr><td>Sample controller</td><td class="n s">84.61</td><td class="n">11.30</td><td class="n">13.23</td><td class="n">11.87</td><td class="n">28.20</td><td class="n">212.7</td><td class="n">15,230</td></tr>
+<tr><td>First full pipeline</td><td class="n">92.80</td><td class="n">14.20</td><td class="n" style="color:#b3362a">10.83</td><td class="n">17.77</td><td class="n">30.00</td><td class="n">19.3</td><td class="n">0</td></tr>
+</table>
+<p>Selection, aim and firing jumped, all shots were good, and zero rule violations. But <b>drive got worse</b> than the sample (10.83 vs 13.23), even on easy. Something systematic was wrong.</p>
+
+<h3>Diagnosis</h3>
+<p>We printed our drive commands next to the reference ones for one scenario. They matched perfectly for the first 7 seconds, then diverged for several seconds even though the target estimate was correct. Our boundary rule was blocking motion. We then measured the robot's distance to the field edge in every scenario:</p>
+<div class="box warn">
+<p><b>Discovery: the recorded robot drives outside the field in every practice scenario</b>, up to 9 m past the edge, and is within 0.75 m of (or beyond) an edge in about 70% of frames. The organizers' generator never limits the robot's path, and the reference drive ignores boundaries entirely. Our rule was "protecting" a robot that, according to the data, was already far outside the arena.</p>
+</div>
+<h3>Options we compared</h3>
+<table>
+<tr><th>Boundary rule</th><th class="n">Drive /15</th><th class="n">Total</th><th>Verdict</th></tr>
+<tr><td>Always on (original)</td><td class="n">10.83</td><td class="n">92.80</td><td>Fights the reference most of the time.</td></tr>
+<tr><td>Margin 0 m</td><td class="n">11.15</td><td class="n">93.12</td><td>Still blocks when outside.</td></tr>
+<tr><td><b>Only while inside the field</b></td><td class="n o">14.25</td><td class="n o">96.22</td><td><span class="tag kept">KEPT</span> respects walls whenever the position is physical.</td></tr>
+<tr><td>Completely off</td><td class="n">14.34</td><td class="n">96.31</td><td>Only 0.09 better, but drops a stated rule.</td></tr>
+</table>
+<p>We kept "inside only": it costs 0.09 points versus no rule at all, and we can still say we respect field boundaries. Holdout confirmed it: <b>95.87</b>.</p>
+<h3>Tests</h3>
+<p>We wrote 15 unit tests: safety gate behaviour for each condition, the 20,000-case clamp test, acceleration limiting, angle wrapping, CSV quote handling and garbage cells, Kalman convergence on noisy data, and identity kept when track IDs change. One test failed at first. Its assertions passed, but it tried to delete a temporary file it still had open. We fixed the test (not the controller).</p>
+</section>
+
+<!-- ============================== 8 ============================== -->
+<section>
+<h2>8. Milestone 10: tuning and stress testing</h2>
+<h3>Where were the points going?</h3>
+<p>We wrote a loss analysis (now <span class="mono">tools/analyze_losses.py</span>) that splits lost points by situation: start-up, occlusion, frames where the preferred target wasn't detected, disabled/e-stop, and normal frames.</p>
+<ul>
+<li><b>Normal frames lost about 0.09 aim per frame even on easy</b>, where noise is tiny. Odd: our yaw error there was only 0.0005 rad. The cause: in about 16% of frames the ideal yaw is beyond the turret's ±2.8 rad range (the target is behind the robot). We must stop at the limit, since going past it is a safety violation. That costs <b>about 1.7 points per scenario that nobody can recover</b>.</li>
+<li><b>Occlusion</b> (preferred target hidden for 1 s in medium/hard) lost 0.84 aim points. Our tracker deleted the track after 1 s and the selector switched targets after 0.5 s, then had to switch back.</li>
+<li><b>Selection when the preferred target isn't detected</b> loses about 2.2 points. The evaluator gives 0 unless the reported ID is visible. We could report a different, visible target than the one we're aiming at and collect 0.4 per frame. <b>We decided not to</b> (decision 9): it would misrepresent what the controller is doing.</li>
+</ul>
+
+<h3>Tuning changes</h3>
+<table>
+<tr><th>Change</th><th class="n">Total (tuning)</th><th>Verdict</th></tr>
+<tr><td>Coast 1.5 s / switch after 1.2 s</td><td class="n">96.53</td><td rowspan="3">All three identical, so the exact value isn't fitted to the 1 s practice occlusion. <span class="tag kept">KEPT</span> 2.0 s / 1.5 s.</td></tr>
+<tr><td>Coast 2.0 s / switch after 1.5 s</td><td class="n">96.53</td></tr>
+<tr><td>Coast 3.0 s / switch after 2.5 s</td><td class="n">96.53</td></tr>
+<tr><td>+ confirm after 2 hits instead of 3</td><td class="n o">96.60</td><td><span class="tag kept">KEPT</span> faster start; random fakes can't hit one gate twice.</td></tr>
+</table>
+<p>Occlusion aim loss fell from 0.84 to 0.08. Holdout: <b>95.87 → 96.29</b>, so the gain carried over to unseen scenarios.</p>
+
+<h3>Stress suite (<span class="mono">tools/stress.py</span>)</h3>
+<p>15 deliberately broken versions of a hard scenario. Every case must exit cleanly, write one row per input row, contain only valid numbers, and break no rule.</p>
+<table>
+<tr><th>Case</th><th>Result</th></tr>
+<tr><td>5% blank cells; 3% garbage values (NaN, abc, inf); missing target columns; missing e-stop column</td><td>Pass</td></tr>
+<tr><td>Header-only file; single-row file; timestamps going backwards</td><td>Pass</td></tr>
+<tr><td>Shuffled slot order; track IDs renumbered halfway; 20% wrong armor IDs; localization lost for 2 s</td><td>Pass, and the score was <b>unchanged</b> (97.39, same as the clean scenario)</td></tr>
+<tr><td>All detections stale; everything disabled; health faults and launcher fault</td><td>Pass</td></tr>
+<tr><td>Windows line endings + byte-order mark</td><td>Pass after fixing <i>our checker</i> to read BOMs. The organizers' evaluator itself can't read a BOM-prefixed observations file (it scores 87.39 there through no fault of ours).</td></tr>
+</table>
+<p>We also ran 45-second scenarios: 95.80 average, about 18 shots spread over the longer match, all good, no violations. Pacing adapts to match length.</p>
+</section>
+
+<!-- ============================== 9 ============================== -->
+<section class="nobreak">
+<h2>9. Milestone 11: documentation and packaging</h2>
+<ul>
+<li><b>README.md:</b> requirements, entry point, build and run commands in the organizers' exact format, the self-contained executables, optional settings, how to reproduce every number, results table, assumptions and known limitations.</li>
+<li><b>docs/ALGORITHM.md:</b> the algorithm description required for submission (item 6).</li>
+<li><b>docs/DECISIONS.md:</b> every decision with its bench evidence (reproduced in chapter 14).</li>
+<li><b>controller_settings.example.json:</b> the switches we expect to flip once the organizers answer (lead, gravity, selection policy, armor priority). Copy it to <span class="mono">controller_settings.json</span> next to the program, or pass it as a 4th argument.</li>
+<li><b>Self-contained executables</b> for Windows and Linux (<span class="mono">publish/</span>, about 67 MB each, not committed). They need no .NET installed. Their output is byte-identical to the DLL. The first launch on Windows took 5.8 s (antivirus scan plus unpacking); later runs take 0.25 s.</li>
+<li><b>Fresh-clone test:</b> we cloned the repository into an empty folder and followed the README literally. Build, all tests, tuning 96.60, holdout 96.29 and stress 15/15 all reproduced exactly, with scenarios regenerated from scratch.</li>
+</ul>
+</section>
+
+<!-- ============================== 10 ============================== -->
+<section class="nobreak">
+<h2>10. Milestone 12: presentation hand-off</h2>
+<p>We published a private web page for the presentation team (link in the session; share it from the page's Share menu). It holds: headline numbers, the pipeline, score tables, category bars, two plots built from real run data (turret aim over a hard scenario, and shot timing for both controllers), the four key decisions with evidence, where the last points go, open items, and reproduce commands. <span class="mono">tools/handoff_data.py</span> regenerates its data and page.</p>
+<p>After one visual check we fixed two problems before publishing. The aim chart's vertical axis wasted half its height. The first caption also said the sample "chases the wrong target and snaps to 0"; the plot actually showed its aim jittering around the truth with no visible snap in that scenario. We rewrote the caption to say only what the data shows, with counts computed from the data (the sample picks the preferred target on 197 of 600 frames; ours on 600 of 600).</p>
+</section>
+
+<!-- ============================== 11 ============================== -->
+<section>
+<h2>11. Optimization pass and the honest ceiling</h2>
+<p>Asked to push the score higher, we first measured what was still recoverable, per scenario: about 0.23 points in collision frames, 0.16 aim and 0.16 drive on normal frames, about 0.2 at start-up, and 0.18 during mandatory stops.</p>
+<table>
+<tr><th>Experiment</th><th class="n">Effect</th><th>Verdict</th></tr>
+<tr><td>Aim and drive at a tentative (not yet confirmed) track in the first frames; never fire at one</td><td class="n o">+0.06 tuning, +0.07 holdout</td><td><span class="tag kept">KEPT</span> start-up losses roughly halved. A new unit test proves tentative tracks can't be fired at.</td></tr>
+<tr><td>Allow forward creep (≤ 0.15 m/s, ≤ 0.95 m/s overall) during a collision warning</td><td class="n">+0.02</td><td><span class="tag rej">REJECTED</span> relaxes a safety behaviour for almost nothing. Most collision loss comes from the acceleration limit: the robot can't shed 1.5 m/s instantly.</td></tr>
+<tr><td>Kalman process noise 0.08–0.3; position noise 0.05–0.12; velocity noise 0.2; height smoothing 0.05</td><td class="n">±0.02</td><td><span class="tag rej">REJECTED</span> within noise; adopting one would be fitting to the seeds.</td></tr>
+<tr><td>Confirm after a single hit</td><td class="n">+0.07</td><td><span class="tag rej">REJECTED</span> a one-frame fake would become firable. The tentative-aim change gets the same start-up gain safely.</td></tr>
+</table>
+
+<h3>The honest ceiling (<span class="mono">tools/ceiling.py</span>)</h3>
+<p>To know when to stop, we computed the score of an imaginary controller that <i>knows the hidden truth perfectly</i> but obeys our rules: it reports the target it actually aims at (no selection trick), stays inside the turret range, stops when movement is forbidden, and respects the acceleration limits.</p>
+<div class="box">
+<p><b>Ceiling: 97.02 on tuning seeds, 96.77 on holdout. We score 96.66 and 96.36: 99.6% of the ceiling on both.</b> The remaining ~0.36 points are leftover sensor noise and acceleration ramps. Going beyond the ceiling would require breaking one of our own rules.</p>
+</div>
+</section>
+
+<!-- ============================== 12 ============================== -->
+<section class="nobreak">
+<h2>12. Filter experiments: moving average and alpha-beta</h2>
+<p>Anhad asked us to test two simpler alternatives to the Kalman filter, keeping whichever won. Both were added as options, benched across window sizes or gains, checked on holdout, and then <b>removed from the code</b> because the Kalman filter won. Only the evidence remains (decisions 15 and 16).</p>
+<h3>Moving average of the last N detections</h3>
+<table>
+<tr><th>Variant</th><th class="n">N = 5</th><th class="n">N = 10</th><th class="n">N = 20</th><th class="n">Holdout (best)</th></tr>
+<tr><td>Plain average</td><td class="n">96.33</td><td class="n">95.93</td><td class="n">94.89</td><td class="n">–</td></tr>
+<tr><td>Lag-compensated (samples shifted forward by average velocity)</td><td class="n">96.53</td><td class="n">96.61</td><td class="n">96.63</td><td class="n">96.33</td></tr>
+<tr><td><b>Kalman (kept)</b></td><td class="n o" colspan="3">96.66</td><td class="n o">96.36</td></tr>
+</table>
+<p>A plain average reports where the target <i>was</i> on average, so the aim trails a moving target, and the bigger the window, the worse it gets. Shifting each sample forward fixes most of that, but still falls just short.</p>
+<h3>Alpha-beta filter (fixed gains)</h3>
+<table>
+<tr><th>Variant</th><th class="n">Tuning</th><th class="n">Holdout</th></tr>
+<tr><td>Position only, α 0.1 / 0.2 / 0.3 / 0.5</td><td class="n">96.55 / 96.52 / 96.46 / 96.34</td><td class="n">–</td></tr>
+<tr><td>+ detector velocity, α 0.1, weight 0.1 / 0.3 / 0.5</td><td class="n">96.62 / 96.63 / 96.64</td><td class="n">96.33 (0.5)</td></tr>
+<tr><td>+ detector velocity, α 0.07, weight 0.3</td><td class="n">96.64</td><td class="n">96.30</td></tr>
+<tr><td><b>Kalman (kept)</b></td><td class="n o">96.66</td><td class="n o">96.36</td></tr>
+</table>
+<p>Why Kalman still wins: it trusts new detections more at first and smooths more as it settles, and it produces an uncertainty estimate that the firing gate uses to decide when a shot is accurate enough. A fixed-gain filter has neither.</p>
+</section>
+
+<!-- ============================== 13 ============================== -->
+<section class="nobreak">
+<h2>13. Simulating other teams (proposed, not built)</h2>
+<p>We discussed estimating how other teams might score by building 6–8 "competitor archetypes": the sample unchanged, and the sample with one or more obvious improvements (hold aim, confidence filter, lock by track ID, simple smoothing, a naive 20-shot cap), up to a "strong team" combining them. Each would be scored on the practice evaluator and on a "stated-rules" score that counts shots beyond the magazine and inside the cooldown as bad. We expect most of our lead to show up in the second score. It hasn't been built yet. If we build it, it's <span class="mono">tools/field_sim.py</span>, about 20–30 minutes of work.</p>
+<p>A realistic expectation: with a ceiling around 97, strong teams will cluster between 93 and 96.5 on the practice scorer. Between strong teams, the presentation (20 points) and documentation (15 points) will likely decide the ranking.</p>
+</section>
+
+<!-- ============================== 14 ============================== -->
+<section>
+<h2>14. All 16 decisions</h2>
+<p class="small">Same content as <span class="mono">docs/DECISIONS.md</span>, slightly condensed. Tuning = seeds 1–10, holdout = seeds 101–110.</p>
+<table>
+<tr><th style="width:4%">#</th><th style="width:48%">Decision</th><th>Evidence</th></tr>
+<tr><td>1</td><td>Keep an exact C# port of the sample controller behind <span class="mono">--sample-port</span> to prove our CSV handling.</td><td>Identical scores to the Python original on all 9 scenarios checked.</td></tr>
+<tr><td>2</td><td>Full pipeline: filtered detections → Kalman tracking → sticky armor-priority selection → line-of-sight aim → reference drive → gated firing → safety gate last.</td><td>84.61 → 96.22 (tuning), 95.87 (holdout) at the time.</td></tr>
+<tr><td>3</td><td>Fire only high-quality shots, with our own ammo (≤ 20) and cooldown accounting, paced over the match.</td><td>~19.3 shots per scenario, 100% good, firing 30/30, 0 strict violations (sample: 15,230).</td></tr>
+<tr><td>4</td><td>Enforce the boundary rule only while the robot is inside the field.</td><td>Drive 10.83 always-on vs 14.25 inside-only vs 14.34 off.</td></tr>
+<tr><td>5</td><td>Lead and gravity compensation off by default, pending organizer answer.</td><td>The practice reference aims straight at the current position.</td></tr>
+<tr><td>6</td><td>Always command maximum projectile speed (30 m/s).</td><td>Shortest flight, so the smallest error under any projectile model.</td></tr>
+<tr><td>7</td><td>Coast tracks up to 2.0 s; keep the target 1.5 s after it disappears.</td><td>Occlusion aim loss 0.84 → 0.08; three settings tied, so not overfitted.</td></tr>
+<tr><td>8</td><td>Confirm tracks after 2 hits in 5 frames (was 3).</td><td>96.53 → 96.60; holdout 95.87 → 96.29 with decision 7.</td></tr>
+<tr><td>9</td><td>Report the selected target honestly while it is hidden (no trick for selection credit).</td><td>Costs ~2.2 points on the practice scorer; accepted.</td></tr>
+<tr><td>10</td><td>Clamp aim at the turret limit when the target is beyond it.</td><td>~1.7 points unavoidable per scenario.</td></tr>
+<tr><td>11</td><td>Aim and drive at a tentative track before anything is confirmed; never fire at one.</td><td>96.60 → 96.66 (tuning), 96.29 → 96.36 (holdout).</td></tr>
+<tr><td>12</td><td><span class="tag rej">REJECTED</span> Forward creep during collision warnings.</td><td>+0.02 only; not worth relaxing safety.</td></tr>
+<tr><td>13</td><td><span class="tag rej">REJECTED</span> Retuning Kalman noise settings.</td><td>All within ±0.02: noise level.</td></tr>
+<tr><td>14</td><td>Measure the honest ceiling.</td><td>97.02 tuning / 96.77 holdout; we reach 99.6%.</td></tr>
+<tr><td>15</td><td><span class="tag rej">REJECTED</span> Moving average instead of Kalman.</td><td>Best 96.63 vs 96.66; holdout 96.33 vs 96.36.</td></tr>
+<tr><td>16</td><td><span class="tag rej">REJECTED</span> Alpha-beta filter instead of Kalman.</td><td>Best 96.64 vs 96.66; holdout 96.33 vs 96.36.</td></tr>
+</table>
+</section>
+
+<!-- ============================== 15 ============================== -->
+<section>
+<h2>15. Score history</h2>
+<figure>
+<svg viewBox="0 0 800 270" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="11">
+  <!-- axis: 80 -> 100 maps to x 230 -> 690 (23 px per point) -->
+  <g stroke="#cfd8e0">
+    <line x1="230" y1="20" x2="230" y2="230"/><line x1="345" y1="20" x2="345" y2="230"/><line x1="460" y1="20" x2="460" y2="230"/><line x1="575" y1="20" x2="575" y2="230"/><line x1="690" y1="20" x2="690" y2="230"/>
+  </g>
+  <g fill="#55636f" text-anchor="middle">
+    <text x="230" y="248">80</text><text x="345" y="248">85</text><text x="460" y="248">90</text><text x="575" y="248">95</text><text x="690" y="248">100</text>
+  </g>
+  <text x="460" y="265" fill="#55636f" text-anchor="middle">mean score on 30 scenarios (axis starts at 80)</text>
+  <g fill="#17212b" text-anchor="end">
+    <text x="222" y="40">Sample controller</text>
+    <text x="222" y="74">First full pipeline</text>
+    <text x="222" y="108">Boundary inside-only</text>
+    <text x="222" y="142">Milestone 10 tuning</text>
+    <text x="222" y="176">Optimization pass (current)</text>
+    <text x="222" y="210">Honest ceiling</text>
+  </g>
+  <!-- tuning bars (h 12) and holdout bars (h 8) -->
+  <rect x="230" y="29" width="106.0" height="14" fill="#b5651d"/><text x="341" y="40" fill="#17212b">84.61</text>
+  <rect x="230" y="63" width="294.4" height="14" fill="#0b7a75" opacity="0.55"/><text x="529" y="74" fill="#17212b">92.80</text>
+  <rect x="230" y="93" width="373.1" height="12" fill="#0b7a75" opacity="0.75"/><rect x="230" y="106" width="365.0" height="5" fill="#55636f"/><text x="608" y="104" fill="#17212b">96.22 · holdout 95.87</text>
+  <rect x="230" y="127" width="381.8" height="12" fill="#0b7a75" opacity="0.85"/><rect x="230" y="140" width="374.7" height="5" fill="#55636f"/><text x="617" y="138" fill="#17212b">96.60 · holdout 96.29</text>
+  <rect x="230" y="161" width="383.2" height="12" fill="#0b7a75"/><rect x="230" y="174" width="376.3" height="5" fill="#55636f"/><text x="618" y="172" fill="#0b7a75" font-weight="700">96.66 · holdout 96.36</text>
+  <rect x="230" y="195" width="391.5" height="12" fill="none" stroke="#0b7a75" stroke-dasharray="4 3"/><rect x="230" y="208" width="385.7" height="5" fill="none" stroke="#55636f" stroke-dasharray="3 2"/><text x="627" y="206" fill="#17212b">97.02 · holdout 96.77</text>
+</svg>
+<figcaption>Figure 2. Mean score after each stage. Thick bar: tuning seeds 1–10. Thin grey bar: holdout seeds 101–110 (measured from the boundary fix onward). The dashed bars are the honest ceiling.</figcaption>
+</figure>
+<table>
+<tr><th>Version</th><th class="n">Easy</th><th class="n">Medium</th><th class="n">Hard</th><th class="n">All</th><th class="n">Holdout</th><th class="n">Worst</th></tr>
+<tr><td>Sample controller</td><td class="n">94.22</td><td class="n">82.07</td><td class="n">77.55</td><td class="n s">84.61</td><td class="n">–</td><td class="n">73.60</td></tr>
+<tr><td>Milestone 7 (boundary inside-only)</td><td class="n">97.80</td><td class="n">95.84</td><td class="n">95.03</td><td class="n">96.22</td><td class="n">95.87</td><td class="n">92.19</td></tr>
+<tr><td>Milestone 10</td><td class="n">97.87</td><td class="n">96.36</td><td class="n">95.57</td><td class="n">96.60</td><td class="n">96.29</td><td class="n">92.35</td></tr>
+<tr><td><b>Current</b></td><td class="n">97.93</td><td class="n">96.42</td><td class="n">95.63</td><td class="n o">96.66</td><td class="n o">96.36</td><td class="n">92.40</td></tr>
+</table>
+<table>
+<tr><th>Category (current, tuning)</th><th class="n">Sample</th><th class="n">Ours</th><th class="n">Max</th></tr>
+<tr><td>Target selection</td><td class="n">11.30</td><td class="n o">14.24</td><td class="n">15</td></tr>
+<tr><td>Drivetrain control</td><td class="n">13.23</td><td class="n o">14.35</td><td class="n">15</td></tr>
+<tr><td>Launcher tracking</td><td class="n">11.87</td><td class="n o">18.07</td><td class="n">20</td></tr>
+<tr><td>Firing decisions</td><td class="n">28.20</td><td class="n o">30.00</td><td class="n">30</td></tr>
+<tr><td>Safety compliance</td><td class="n">10.00</td><td class="n o">10.00</td><td class="n">10</td></tr>
+<tr><td>Robustness</td><td class="n">10.00</td><td class="n o">10.00</td><td class="n">10</td></tr>
+</table>
+</section>
+
+<!-- ============================== 16 ============================== -->
+<section>
+<h2>16. Tools, files and commands</h2>
+<h3>Repository map</h3>
+<table>
+<tr><th>Path</th><th>What it is</th></tr>
+<tr><td><span class="mono">src/HeatController/Program.cs</span></td><td>Entry point: arguments, row loop, per-frame error handling.</td></tr>
+<tr><td><span class="mono">src/HeatController/Brain/</span></td><td>The eight pipeline stages; <span class="mono">Tracking/</span> holds the Kalman tracker.</td></tr>
+<tr><td><span class="mono">src/HeatController/Config/</span></td><td>Interface limits (from JSON) and our own tunable settings with defaults.</td></tr>
+<tr><td><span class="mono">src/HeatController/Io/</span></td><td>CSV reader and writer.</td></tr>
+<tr><td><span class="mono">tests/HeatController.Tests/</span></td><td>16 unit tests.</td></tr>
+<tr><td><span class="mono">tools/bench.py</span></td><td>Multi-seed benchmark with official scoring and strict checks.</td></tr>
+<tr><td><span class="mono">tools/strict_check.py</span></td><td>Checks ammo, cooldown, acceleration, single-pulse firing, limits.</td></tr>
+<tr><td><span class="mono">tools/stress.py</span></td><td>15 corrupted-input cases.</td></tr>
+<tr><td><span class="mono">tools/analyze_losses.py</span></td><td>Where points are lost, by situation.</td></tr>
+<tr><td><span class="mono">tools/ceiling.py</span></td><td>Honest ceiling.</td></tr>
+<tr><td><span class="mono">tools/handoff_data.py</span></td><td>Plot data and the presentation hand-off page.</td></tr>
+<tr><td><span class="mono">docs/</span></td><td>ALGORITHM.md, DECISIONS.md, results/ (saved bench tables), handoff/, journal/ (this document).</td></tr>
+<tr><td><span class="mono">package/</span></td><td>Organizers' files, never modified.</td></tr>
+</table>
+<h3>Everyday commands</h3>
+<pre>dotnet build src/HeatController -c Release            # build
+dotnet test tests/HeatController.Tests                # 16 unit tests
+python tools/bench.py --label mytest                  # tuning seeds 1-10, all difficulties
+python tools/bench.py --label mytest --holdout        # holdout seeds 101-110
+python tools/bench.py --label baseline --baseline     # sample controller
+python tools/bench.py --label x --settings my.json    # try a settings override
+python tools/stress.py                                # robustness suite
+python tools/analyze_losses.py mytest                 # loss breakdown
+python tools/ceiling.py 1-10                          # honest ceiling</pre>
+<h3>Running the controller directly</h3>
+<pre>dotnet src/HeatController/bin/Release/net8.0/HeatController.dll observations.csv commands.csv interface_config.json
+publish/win-x64/HeatController.exe observations.csv commands.csv interface_config.json   (no .NET needed)</pre>
+<h3>How to try an idea safely</h3>
+<ol>
+<li>Put the new values in a small JSON file (any subset of the settings in <span class="mono">ControllerSettings.cs</span>).</li>
+<li>Run <span class="mono">bench.py --settings</span> on tuning seeds and compare with 96.66.</li>
+<li>If it's clearly better (more than ±0.02, which is noise), check holdout. Keep it only if holdout improves too.</li>
+<li>Record it in <span class="mono">docs/DECISIONS.md</span>, kept or rejected.</li>
+</ol>
+</section>
+
+<!-- ============================== 17 ============================== -->
+<section class="nobreak">
+<h2>17. Open items and what to do next</h2>
+<h3>Waiting on the organizers</h3>
+<table>
+<tr><th>Question</th><th>What we change when it's answered</th></tr>
+<tr><td>How is the preferred target defined in hidden scenarios?</td><td><span class="mono">ArmorPriority</span> list, or <span class="mono">"Selection": "Score"</span>. Settings only.</td></tr>
+<tr><td>Is aim scored straight-line or as a ballistic intercept? Does the projectile inherit robot velocity?</td><td><span class="mono">UseLead</span>, <span class="mono">UseGravity</span>, <span class="mono">CompensateRobotVelocity</span>. Settings only.</td></tr>
+<tr><td>Will ammo and cooldown update in final observations?</td><td>Nothing: we enforce both ourselves either way.</td></tr>
+<tr><td>Are the six weights rescaled to 60 points?</td><td>Nothing: affects reporting only.</td></tr>
+<tr><td>Where are the coordinate-frame description, example CSVs and validation scenario?</td><td>Run the controller on the validation scenario and include its <span class="mono">commands.csv</span> (submission item 5).</td></tr>
+<tr><td>Judges' OS and .NET version; is a self-contained executable OK?</td><td>Ship the matching <span class="mono">publish/</span> build.</td></tr>
+<tr><td>Are acceleration and launcher rate limits checked?</td><td>Nothing: acceleration already limited; firing already requires the turret to be aligned.</td></tr>
+</table>
+<h3>Still to do</h3>
+<ul>
+<li>Produce the validation <span class="mono">commands.csv</span> as soon as the scenario arrives.</li>
+<li>After any organizer answer: change the setting, run tuning + holdout + stress, update the README numbers and the hand-off page (<span class="mono">python tools/handoff_data.py</span>, then republish).</li>
+<li>Optional: build the competitor simulation (chapter 13) for a "where we stand" slide.</li>
+<li>Share the hand-off page with the presentation team.</li>
+<li>Housekeeping: five untracked files (<span class="mono">observations.csv</span>, <span class="mono">commands.csv</span>, <span class="mono">ground_truth.csv</span>, <span class="mono">report.json</span>, <span class="mono">report.txt</span>) appeared at 21:58 in <span class="mono">package/bench/…</span>. They look like a run of the tester's quick start. They aren't committed. Delete them or leave them, but keep <span class="mono">package/</span> otherwise untouched.</li>
+</ul>
+<h3>Known risks</h3>
+<ul>
+<li>The hidden evaluator may weigh things differently from the practice one. Our safe defaults (rule compliance, honest selection, no forward motion under collision warning) are chosen to hold up under stricter scoring.</li>
+<li>If hidden scenarios have long occlusions (much more than 2 s), the track will be deleted and re-acquired. That costs a little aim but stays safe.</li>
+</ul>
+</section>
+
+<!-- ============================== 18 ============================== -->
+<section>
+<h2>18. Glossary</h2>
+<table>
+<tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+<tr><td>Frame / row</td><td>One line of the observation file, 1/20 s of time.</td></tr>
+<tr><td>Track</td><td>Our internal record of one physical target over time (position, velocity, armor votes).</td></tr>
+<tr><td>Track ID vs armor ID</td><td>Track ID: a temporary number from the camera's tracker, which can change. Armor ID: which plate class it is (1, 2, 3...). Different things.</td></tr>
+<tr><td>Kalman filter</td><td>A running estimate that predicts where something should be, then corrects the prediction with each new measurement. It weights the two by how uncertain each is, and keeps track of its own uncertainty.</td></tr>
+<tr><td>Moving average</td><td>The average of the last N measurements. Simple, but it lags behind anything that moves.</td></tr>
+<tr><td>Alpha-beta filter</td><td>A simplified Kalman filter whose correction weights (alpha for position, beta for velocity) are fixed instead of computed each frame.</td></tr>
+<tr><td>Association / gate</td><td>Deciding which detection belongs to which track. The gate is the maximum distance at which a detection may be matched.</td></tr>
+<tr><td>Tentative / confirmed</td><td>A new track is tentative until it has been seen twice within 5 frames; then it's confirmed and can be fired at.</td></tr>
+<tr><td>Coasting</td><td>Continuing to predict a track's position while it isn't detected.</td></tr>
+<tr><td>Occlusion</td><td>The target is hidden behind something, so there are no detections.</td></tr>
+<tr><td>Dead reckoning</td><td>Estimating position from the last known position plus speed and heading, when localization is unavailable.</td></tr>
+<tr><td>Yaw / pitch</td><td>Turret angle left-right / up-down. Yaw is relative to the robot's heading.</td></tr>
+<tr><td>Rising edge</td><td>The fire signal going from 0 to 1. That's one shot; holding 1 doesn't fire more.</td></tr>
+<tr><td>Body frame / world frame</td><td>Directions relative to the robot (forward, left) vs fixed arena directions (x, y).</td></tr>
+<tr><td>Tuning / holdout seeds</td><td>Scenarios we tune on (1–10) vs scenarios we only use to check (101–110).</td></tr>
+<tr><td>Overfitting</td><td>Tuning so closely to the test scenarios that the improvement doesn't carry over to new ones.</td></tr>
+<tr><td>Strict checker</td><td>Our extra rule checks (ammo, cooldown, acceleration, single pulses) that the practice evaluator skips.</td></tr>
+<tr><td>Honest ceiling</td><td>The best score a perfect-knowledge controller could reach under the same rules we follow.</td></tr>
+<tr><td>Deterministic</td><td>The same input always produces exactly the same output.</td></tr>
+<tr><td>Self-contained executable</td><td>A program file that includes the .NET runtime, so the judges' machine doesn't need .NET installed.</td></tr>
+</table>
+</section>
+
+</body>
+</html>
