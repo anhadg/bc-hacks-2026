@@ -221,6 +221,7 @@ footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line)
         <tr><td>Aim at a not-yet-confirmed track in the first frames (never fire at one)</td><td class="n o">+0.06 tuning · +0.07 holdout</td><td>Kept</td></tr>
         <tr><td>Let the robot creep forward at 0.15 m/s during a collision warning</td><td class="n">+0.02</td><td>Rejected: relaxes a safety behaviour</td></tr>
         <tr><td>Retune Kalman noise and height smoothing (8 variants)</td><td class="n">±0.02</td><td>Rejected: noise level, would overfit</td></tr>
+        <tr><td>Replace the Kalman filter with a moving average of the last 5, 10 or 20 detections (plain and lag-compensated)</td><td class="n">−0.03 to −1.77</td><td>Rejected: lags moving targets; best variant 96.63 vs 96.66, holdout 96.33 vs 96.36</td></tr>
       </tbody>
     </table>
   </div>
