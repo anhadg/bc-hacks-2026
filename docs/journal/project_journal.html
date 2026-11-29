@@ -392,7 +392,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <h2>9. Milestone 11: documentation and packaging</h2>
 <ul>
 <li><b>README.md:</b> requirements, entry point, build and run commands in the organizers' exact format, the self-contained executables, optional settings, how to reproduce every number, results table, assumptions and known limitations.</li>
-<li><b>docs/ALGORITHM.md:</b> the algorithm description required for submission (item 6).</li>
+<li><b>Algorithm description</b> (submission item 6): first written as <span class="mono">docs/ALGORITHM.md</span>, later merged into README.md section 6 when the organizers said all documentation may live in README.md.</li>
 <li><b>docs/DECISIONS.md:</b> every decision with its bench evidence (reproduced in chapter 14).</li>
 <li><b>controller_settings.example.json:</b> the switches we expect to flip once the organizers answer (lead, gravity, selection policy, armor priority). Copy it to <span class="mono">controller_settings.json</span> next to the program, or pass it as a 4th argument.</li>
 <li><b>Self-contained executables</b> for Windows and Linux (<span class="mono">publish/</span>, about 67 MB each, not committed). They need no .NET installed. Their output is byte-identical to the DLL. The first launch on Windows took 5.8 s (antivirus scan plus unpacking); later runs take 0.25 s.</li>
@@ -547,7 +547,7 @@ svg text { font-family: "Segoe UI", Arial, sans-serif; }
 <tr><td><span class="mono">tools/analyze_losses.py</span></td><td>Where points are lost, by situation.</td></tr>
 <tr><td><span class="mono">tools/ceiling.py</span></td><td>Honest ceiling.</td></tr>
 <tr><td><span class="mono">tools/handoff_data.py</span></td><td>Plot data and the presentation hand-off page.</td></tr>
-<tr><td><span class="mono">docs/</span></td><td>ALGORITHM.md, DECISIONS.md, results/ (saved bench tables), handoff/, journal/ (this document).</td></tr>
+<tr><td><span class="mono">docs/</span></td><td>DECISIONS.md, results/ (saved bench tables), handoff/, journal/ (this document). The algorithm description is in README.md section 6.</td></tr>
 <tr><td><span class="mono">package/</span></td><td>Organizers' files, never modified.</td></tr>
 </table>
 <h3>Everyday commands</h3>
